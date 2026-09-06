@@ -1,5 +1,8 @@
 import PhotoBlock from '../components/PhotoBlock'
 import SectionEyebrow from '../components/SectionEyebrow'
+import FadeIn from '../components/FadeIn'
+import AnimatedCounter from '../components/AnimatedCounter'
+import BlobDecor from '../components/BlobDecor'
 
 const MISI = [
   'Membangun kelembagaan Pokdarwis yang solid, terstruktur, dan berkelanjutan.',
@@ -40,9 +43,8 @@ const BIDANG = [
 export default function Profil() {
   return (
     <div>
-      {/* ================= INTRO ================= */}
       <section className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
-        <div>
+        <FadeIn>
           <SectionEyebrow>Profil Kelembagaan</SectionEyebrow>
           <h1 className="font-display text-4xl font-semibold leading-tight">
             Kelompok Sadar Wisata Tawang Laut
@@ -56,20 +58,22 @@ export default function Profil() {
             Pelelangan Ikan (TPI) Tawang, dan dikenali lewat dua mercusuar yang menjadi ciri khas
             kawasannya.
           </p>
-        </div>
-        <div className="relative">
-          <img src="/images/logo.png" alt="Pantai Moris" className="w-full h-[380px] object-cover rounded-2xl" />
+        </FadeIn>
+        <FadeIn delay={150}>
+          <div className="relative">
+           <img src="/images/logo.png" alt="Pantai Moris" className="w-full h-[380px] object-cover rounded-2xl" />
           <div className="absolute -bottom-6 left-6 right-6 bg-mist rounded-xl p-5 shadow-lg">
-            <p className="text-sm italic text-ink/80">"Keindahan Pesisir, Kebanggaan Desa"</p>
-            <p className="text-xs text-ink/50 mt-2">— Tagline Pokdarwis Tawang Laut</p>
+              <p className="text-sm italic text-ink/80">"Keindahan Pesisir, Kebanggaan Desa"</p>
+              <p className="text-xs text-ink/50 mt-2">— Tagline Pokdarwis Tawang Laut</p>
+            </div>
           </div>
-        </div>
+        </FadeIn>
       </section>
 
-      {/* ================= TENTANG & LEGALITAS ================= */}
-      <section className="bg-mist">
-        <div className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-[1.4fr_1fr] gap-12">
-          <div>
+      <section className="relative overflow-hidden bg-mist">
+        <BlobDecor variant="accent" position="top-right" size={360} />
+        <div className="relative z-10 max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-[1.4fr_1fr] gap-12">
+          <FadeIn>
             <h2 className="font-display text-2xl font-semibold mb-5">Tentang Pokdarwis Tawang Laut</h2>
             <p className="text-ink/70 leading-relaxed mb-4">
               Kelompok Sadar Wisata (Pokdarwis) Tawang Laut dibentuk melalui musyawarah warga
@@ -82,8 +86,8 @@ export default function Profil() {
               Kepengurusan ini selanjutnya diusulkan kepada Dinas Kepemudaan, Olahraga, dan
               Pariwisata Kabupaten Kendal untuk mendapatkan pengesahan dan legalitas resmi.
             </p>
-          </div>
-          <div>
+          </FadeIn>
+          <FadeIn delay={150}>
             <SectionEyebrow>Dasar &amp; Masa Bakti</SectionEyebrow>
             <p className="font-display text-xl leading-snug mb-6">
               Masa bakti kepengurusan berlaku selama 5 tahun, dengan Kepala Desa Gempolsewu
@@ -91,53 +95,63 @@ export default function Profil() {
             </p>
             <div className="flex gap-10">
               <div>
-                <div className="font-display text-3xl font-semibold">474 Ha</div>
+                <div className="font-display text-3xl font-semibold">
+                  <AnimatedCounter value={474} suffix=" Ha" />
+                </div>
                 <div className="text-xs text-ink/50 mt-1">Luas Desa Gempolsewu</div>
               </div>
               <div>
-                <div className="font-display text-3xl font-semibold">50+</div>
+                <div className="font-display text-3xl font-semibold">
+                  <AnimatedCounter value={50} suffix="+" />
+                </div>
                 <div className="text-xs text-ink/50 mt-1">Bibit Cemara Laut Ditanam</div>
               </div>
             </div>
-          </div>
+          </FadeIn>
         </div>
       </section>
 
-      {/* ================= VISI & MISI ================= */}
       <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="text-center mb-10">
-          <SectionEyebrow>Arah &amp; Tujuan</SectionEyebrow>
-          <h2 className="font-display text-3xl font-semibold">Visi &amp; Misi</h2>
-        </div>
+        <FadeIn>
+          <div className="text-center mb-10">
+            <SectionEyebrow>Arah &amp; Tujuan</SectionEyebrow>
+            <h2 className="font-display text-3xl font-semibold">Visi &amp; Misi</h2>
+          </div>
+        </FadeIn>
 
-        <div className="bg-navy text-white rounded-2xl p-8 md:p-10 mb-5">
-          <div className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center mb-6">🌊</div>
-          <h3 className="font-display text-xl font-semibold mb-3">Visi Kami</h3>
-          <p className="text-white/80 leading-relaxed max-w-2xl">
-            "Mewujudkan Pokdarwis Tawang Laut sebagai penggerak wisata pesisir yang berdaya,
-            mandiri, dan berwawasan lingkungan."
-          </p>
-        </div>
+        <FadeIn>
+          <div className="bg-navy text-white rounded-2xl p-8 md:p-10 mb-5">
+            <div className="w-9 h-9 rounded-full border border-white/30 flex items-center justify-center mb-6">🌊</div>
+            <h3 className="font-display text-xl font-semibold mb-3">Visi Kami</h3>
+            <p className="text-white/80 leading-relaxed max-w-2xl">
+              "Mewujudkan Pokdarwis Tawang Laut sebagai penggerak wisata pesisir yang berdaya,
+              mandiri, dan berwawasan lingkungan."
+            </p>
+          </div>
+        </FadeIn>
 
         <div className="grid md:grid-cols-2 gap-5">
           {MISI.map((teks, i) => (
-            <div key={i} className="bg-mist rounded-2xl p-6">
-              <div className="text-ink/30 font-display text-lg mb-2">{String(i + 1).padStart(2, '0')}</div>
-              <p className="text-sm text-ink/70 leading-relaxed">{teks}</p>
-            </div>
+            <FadeIn key={i} delay={i * 80}>
+              <div className="bg-mist rounded-2xl p-6 h-full">
+                <div className="text-ink/30 font-display text-lg mb-2">{String(i + 1).padStart(2, '0')}</div>
+                <p className="text-sm text-ink/70 leading-relaxed">{teks}</p>
+              </div>
+            </FadeIn>
           ))}
         </div>
       </section>
 
-      {/* ================= NILAI & BUDAYA ================= */}
       <section className="bg-mist">
         <div className="max-w-6xl mx-auto px-6 py-20">
-          <div className="text-center mb-10">
-            <SectionEyebrow>Pedoman Kerja</SectionEyebrow>
-            <h2 className="font-display text-3xl font-semibold">Nilai &amp; Budaya Kerja</h2>
-          </div>
+          <FadeIn>
+            <div className="text-center mb-10">
+              <SectionEyebrow>Pedoman Kerja</SectionEyebrow>
+              <h2 className="font-display text-3xl font-semibold">Nilai &amp; Budaya Kerja</h2>
+            </div>
+          </FadeIn>
           <div className="grid md:grid-cols-2 gap-10">
-            <div>
+            <FadeIn>
               <h3 className="text-xs font-semibold tracking-wide uppercase text-ink/50 mb-5">Nilai</h3>
               <div className="space-y-5">
                 {NILAI.map((n) => (
@@ -150,8 +164,8 @@ export default function Profil() {
                   </div>
                 ))}
               </div>
-            </div>
-            <div>
+            </FadeIn>
+            <FadeIn delay={150}>
               <h3 className="text-xs font-semibold tracking-wide uppercase text-ink/50 mb-5">Budaya</h3>
               <div className="space-y-5">
                 {BUDAYA.map((b) => (
@@ -164,50 +178,56 @@ export default function Profil() {
                   </div>
                 ))}
               </div>
-            </div>
+            </FadeIn>
           </div>
         </div>
       </section>
 
-      {/* ================= STRUKTUR KEPENGURUSAN ================= */}
       <section className="max-w-6xl mx-auto px-6 py-20">
-        <div className="text-center mb-10">
-          <SectionEyebrow>Kelembagaan</SectionEyebrow>
-          <h2 className="font-display text-3xl font-semibold">Struktur Kepengurusan</h2>
-        </div>
+        <FadeIn>
+          <div className="text-center mb-10">
+            <SectionEyebrow>Kelembagaan</SectionEyebrow>
+            <h2 className="font-display text-3xl font-semibold">Struktur Kepengurusan</h2>
+          </div>
+        </FadeIn>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {PENGURUS_INTI.map((p) => (
-            <div key={p.jabatan} className="bg-mist rounded-2xl p-5 text-center">
-              <div className="text-xs text-accent font-semibold uppercase tracking-wide mb-2">{p.jabatan}</div>
-              <div className="font-display font-semibold">{p.nama}</div>
-            </div>
+          {PENGURUS_INTI.map((p, i) => (
+            <FadeIn key={p.jabatan} delay={i * 80}>
+              <div className="bg-mist rounded-2xl p-5 text-center h-full">
+                <div className="text-xs text-accent font-semibold uppercase tracking-wide mb-2">{p.jabatan}</div>
+                <div className="font-display font-semibold">{p.nama}</div>
+              </div>
+            </FadeIn>
           ))}
         </div>
 
         <div className="grid md:grid-cols-2 gap-4">
-          {BIDANG.map((b) => (
-            <div key={b.nama} className="border border-ink/10 rounded-2xl p-6">
-              <h3 className="font-display font-semibold mb-3">{b.nama}</h3>
-              <div className="text-sm text-ink/70 mb-1">
-                <span className="font-medium">{b.koordinator}</span>
-                <span className="text-ink/40"> — Koordinator</span>
+          {BIDANG.map((b, i) => (
+            <FadeIn key={b.nama} delay={i * 60}>
+              <div className="border border-ink/10 rounded-2xl p-6 h-full">
+                <h3 className="font-display font-semibold mb-3">{b.nama}</h3>
+                <div className="text-sm text-ink/70 mb-1">
+                  <span className="font-medium">{b.koordinator}</span>
+                  <span className="text-ink/40"> — Koordinator</span>
+                </div>
+                <p className="text-sm text-ink/50">{b.anggota.join(', ')}</p>
               </div>
-              <p className="text-sm text-ink/50">{b.anggota.join(', ')}</p>
-            </div>
+            </FadeIn>
           ))}
         </div>
       </section>
 
-      {/* ================= BANNER PENUTUP ================= */}
       <section className="max-w-6xl mx-auto px-6 pb-24">
-        <div className="relative rounded-2xl overflow-hidden h-[380px]">
-          <PhotoBlock className="absolute inset-0 rounded-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-          <p className="absolute bottom-8 left-8 right-8 text-white font-display text-2xl md:text-3xl font-semibold max-w-lg">
-            Keindahan Pesisir, Kebanggaan Desa.
-          </p>
-        </div>
+        <FadeIn>
+          <div className="relative rounded-2xl overflow-hidden h-[380px]">
+            <PhotoBlock className="absolute inset-0 rounded-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+            <p className="absolute bottom-8 left-8 right-8 text-white font-display text-2xl md:text-3xl font-semibold max-w-lg">
+              Keindahan Pesisir, Kebanggaan Desa.
+            </p>
+          </div>
+        </FadeIn>
       </section>
     </div>
   )

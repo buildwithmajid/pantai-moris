@@ -12,6 +12,8 @@ body {
 
 /* Label kecil huruf besar berjarak, dipakai berulang di desain (eyebrow text) */
 .eyebrow {
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   @apply text-xs font-semibold tracking-[0.18em] uppercase text-accent;
 }
 

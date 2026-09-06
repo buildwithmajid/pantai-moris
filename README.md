@@ -138,7 +138,7 @@ Unggah dulu folder `pantai-moris` ini ke GitHub (1 repository, berisi folder
 4. Tambahkan Environment Variables:
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_ANON_KEY`
-   - `VITE_API_URL` = URL backend dari langkah A.5, contoh `https://pantai-moris-api.vercel.app`
+   - `VITE_API_URL   ` = URL backend dari langkah A.5, contoh `https://pantai-moris-api.vercel.app`
 5. Deploy.
 6. Kembali ke project **backend** di Vercel → update `FRONTEND_URL` dengan URL
    frontend yang baru jadi (biar CORS lebih aman), lalu **Redeploy**.

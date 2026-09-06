@@ -17,9 +17,21 @@ export default {
         },
         ink: '#16202E'          // warna teks gelap utama
       },
-      fontFamily: {
+            fontFamily: {
         display: ['"Playfair Display"', 'serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+      },
+           keyframes: {
+        shimmer: {
+          '100%': { transform: 'translateX(100%)' }
+        },
+        kenburns: {
+          '0%': { transform: 'scale(1)' },
+          '100%': { transform: 'scale(1.12)' }
+        }
+      },
+      animation: {
+        kenburns: 'kenburns 18s ease-in-out infinite alternate'
       }
     }
   },

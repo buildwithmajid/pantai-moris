@@ -7,7 +7,7 @@ import Pesona from './pages/Pesona'
 import Kabar from './pages/Kabar'
 import KabarDetail from './pages/KabarDetail'
 import SejarahGeologi from './pages/SejarahGeologi'
-
+import Galeri from './pages/Galeri'
 import AdminLogin from './admin/AdminLogin'
 import AdminLayout from './admin/AdminLayout'
 import AdminDashboard from './admin/AdminDashboard'
@@ -34,7 +34,7 @@ export default function App() {
       <Route path="/pesona/sejarah-geologi" element={<PublicLayout><SejarahGeologi /></PublicLayout>} />
       <Route path="/kabar" element={<PublicLayout><Kabar /></PublicLayout>} />
       <Route path="/kabar/:slug" element={<PublicLayout><KabarDetail /></PublicLayout>} />
-
+      <Route path="/galeri" element={<PublicLayout><Galeri /></PublicLayout>} />
       {/* ===== Halaman Admin ===== */}
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<AdminLayout />}>
