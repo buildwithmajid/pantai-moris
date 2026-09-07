@@ -9,9 +9,10 @@ const NAV = [
 ]
 
 const INSTITUSI = [
+  { nama: 'Pendidikan', logo: '/images/logo-pendidikan.png' },
+  { nama: 'Kemendiktisaintek', logo: '/images/logo-kemendiktisaintek.png' },
   { nama: 'Universitas Diponegoro', logo: '/images/logo-undip.png' },
   { nama: 'Universitas Wahid Hasyim', logo: '/images/logo-unwahas.png' },
-  { nama: 'LPPM P2KKN', logo: '/images/logo-p2kkn.png' },
   { nama: 'KKN Tematik Tim 133', logo: '/images/logo-kkn-133.png' }
 ]
 
@@ -88,7 +89,7 @@ export default function Footer() {
 
           <div className="flex items-start gap-2 text-sm mt-4">
             <span className="mt-0.5 text-accent shrink-0"><IconPin /></span>
-            <span>Gg. Cakalan, Gempol Sewu II, Desa Gempolsewu, Kecamatan Rowosari, Kabupaten Kendal, Jawa Tengah 51354</span>
+            <span>Desa Gempolsewu, Kecamatan Rowosari, Kabupaten Kendal, Jawa Tengah 51354</span>
           </div>
 
           <div className="flex items-center gap-3 mt-5">
@@ -133,11 +134,7 @@ export default function Footer() {
           <ul className="space-y-4 text-sm">
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconPhone /></span>
-              <a href="tel:082133201260" className="hover:text-accent transition-colors">082133201260 (Pak Sofyan)</a>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <span className="text-accent mt-0.5"><IconMail /></span>
-              <span>pokdarwis.tawanglaut@gmail.com</span>
+              <a href="tel:082133201260" className="hover:text-accent transition-colors">082133201260 </a>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconClock /></span>

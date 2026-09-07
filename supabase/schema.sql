@@ -72,9 +72,39 @@ create policy "kabar_admin_read_all" on kabar
 create policy "pesona_public_read" on pesona
   for select using (true);
 
--- Catatan: tidak ada policy INSERT/UPDATE/DELETE untuk role anon/authenticated.
--- Backend memakai SUPABASE_SERVICE_ROLE_KEY yang otomatis melewati RLS,
--- jadi hanya server (setelah admin login) yang bisa menulis data.
+-- Catatan: untuk KABAR, tulis (insert/update/delete) tetap lewat backend
+-- Express (SUPABASE_SERVICE_ROLE_KEY) seperti sebelumnya — tidak diubah.
+-- Untuk PESONA & GALERI, admin panel menulis LANGSUNG lewat Supabase Auth
+-- (lebih sederhana, tidak perlu endpoint backend tambahan). Makanya kedua
+-- tabel ini punya policy ALL untuk role "authenticated" di bawah.
+
+-- ---------------------------------------------------------------------
+-- TABEL: galeri  (foto dokumentasi di halaman "Galeri")
+-- ---------------------------------------------------------------------
+create table if not exists galeri (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null,
+  gambar_url text not null,
+  urutan int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table galeri enable row level security;
+
+create policy "galeri_public_read" on galeri
+  for select using (true);
+
+-- Admin (siapa pun yang sudah login lewat Supabase Auth) boleh
+-- tambah/ubah/hapus pesona & galeri langsung dari frontend.
+create policy "pesona_admin_write" on pesona
+  for all to authenticated using (true) with check (true);
+
+create policy "galeri_admin_write" on galeri
+  for all to authenticated using (true) with check (true);
+
+insert into galeri (judul, gambar_url, urutan) values
+('Muara Kali Kuto', '/images/pantaimoris.jfif', 1)
+on conflict do nothing;
 
 -- =====================================================================
 -- CONTOH DATA AWAL (boleh dihapus/disesuaikan)

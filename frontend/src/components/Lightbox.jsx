@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { getYoutubeEmbedUrl } from '../lib/youtube'
 
 export default function Lightbox({ photos, index, onClose, onPrev, onNext }) {
   useEffect(() => {
@@ -13,6 +14,8 @@ export default function Lightbox({ photos, index, onClose, onPrev, onNext }) {
 
   if (index === null) return null
   const photo = photos[index]
+  const isVideo = photo.tipe === 'video'
+  const embedUrl = isVideo ? getYoutubeEmbedUrl(photo.videoUrl, { autoplay: true }) : null
 
   return (
     <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center px-4" onClick={onClose}>
@@ -27,24 +30,36 @@ export default function Lightbox({ photos, index, onClose, onPrev, onNext }) {
       <button
         onClick={(e) => { e.stopPropagation(); onPrev() }}
         className="absolute left-3 md:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-colors"
-        aria-label="Foto sebelumnya"
+        aria-label="Sebelumnya"
       >
         ‹
       </button>
 
       <div className="max-w-4xl max-h-[80vh] w-full" onClick={(e) => e.stopPropagation()}>
-        <img
-          src={photo.url}
-          alt={photo.judul || 'Foto Pantai Moris'}
-          className="w-full h-full max-h-[80vh] object-contain rounded-lg"
-        />
+        {isVideo && embedUrl ? (
+          <div className="w-full aspect-video rounded-lg overflow-hidden bg-black">
+            <iframe
+              src={embedUrl}
+              title={photo.judul || 'Video Pantai Moris'}
+              className="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        ) : (
+          <img
+            src={photo.url}
+            alt={photo.judul || 'Foto Pantai Moris'}
+            className="w-full h-full max-h-[80vh] object-contain rounded-lg"
+          />
+        )}
         {photo.judul && <p className="text-white/70 text-center text-sm mt-3">{photo.judul}</p>}
       </div>
 
       <button
         onClick={(e) => { e.stopPropagation(); onNext() }}
         className="absolute right-3 md:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-colors"
-        aria-label="Foto berikutnya"
+        aria-label="Berikutnya"
       >
         ›
       </button>

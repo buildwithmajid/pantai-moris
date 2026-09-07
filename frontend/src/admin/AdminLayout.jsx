@@ -4,7 +4,9 @@ import { useAuth } from './useAuth'
 
 const menu = [
   { to: '/admin', label: 'Beranda Admin', icon: '🏠', end: true },
-  { to: '/admin/kabar', label: 'Kelola Berita', icon: '📰' }
+  { to: '/admin/kabar', label: 'Kelola Berita', icon: '📰' },
+  { to: '/admin/pesona', label: 'Kelola Pesona', icon: '🌊' },
+  { to: '/admin/galeri', label: 'Kelola Galeri', icon: '🖼️' }
 ]
 
 export default function AdminLayout() {

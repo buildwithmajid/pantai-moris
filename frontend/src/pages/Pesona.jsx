@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import PhotoBlock from '../components/PhotoBlock'
 import SectionEyebrow from '../components/SectionEyebrow'
+import PageHero from '../components/PageHero'
 import { Link } from 'react-router-dom'
 export default function Pesona() {
   const [items, setItems] = useState([])
@@ -11,14 +12,13 @@ export default function Pesona() {
   }, [])
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-20">
-      <div className="text-center max-w-2xl mx-auto mb-14">
-        <SectionEyebrow>Eksplorasi Alam</SectionEyebrow>
-        <h1 className="font-display text-4xl font-semibold">Pesona Abadi Pantai Moris</h1>
-        <p className="text-ink/60 mt-4">
-          Menelusuri harmoni antara inovasi komunitas, keajaiban geologis, dan siklus hidup laut yang tenang di pesisir Selatan.
-        </p>
-      </div>
+    <div>
+      <PageHero
+  eyebrow="Eksplorasi Alam"
+  title="Pesona Abadi Pantai Moris"
+  subtitle="Menelusuri harmoni antara inovasi komunitas, keajaiban geologis, dan siklus hidup laut yang tenang di pesisir Selatan."
+/>
+      <div className="max-w-6xl mx-auto px-6 py-20">
 
       <div className="grid md:grid-cols-2 gap-8">
         {items.length === 0 && (
@@ -59,6 +59,7 @@ export default function Pesona() {
     Baca Perjalanan Geologi →
   </Link>
 </div>
+      </div>
     </div>
   )
 }

@@ -3,6 +3,7 @@ import SectionEyebrow from '../components/SectionEyebrow'
 import FadeIn from '../components/FadeIn'
 import AnimatedCounter from '../components/AnimatedCounter'
 import BlobDecor from '../components/BlobDecor'
+import PageHero from '../components/PageHero'
 
 const MISI = [
   'Membangun kelembagaan Pokdarwis yang solid, terstruktur, dan berkelanjutan.',
@@ -43,12 +44,18 @@ const BIDANG = [
 export default function Profil() {
   return (
     <div>
+      <PageHero
+        eyebrow="Profil Kelembagaan"
+        title="Kelompok Sadar Wisata Tawang Laut"
+        subtitle="Mengenal lebih dekat pengelola kawasan wisata Pantai Moris, Desa Gempolsewu."
+        image="/images/pantaimoris.jfif"
+      />
       <section className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
         <FadeIn>
-          <SectionEyebrow>Profil Kelembagaan</SectionEyebrow>
-          <h1 className="font-display text-4xl font-semibold leading-tight">
-            Kelompok Sadar Wisata Tawang Laut
-          </h1>
+          <SectionEyebrow>Sekilas Tentang Kami</SectionEyebrow>
+          <h2 className="font-display text-3xl font-semibold leading-tight">
+            Desa Pesisir Gempolsewu
+          </h2>
           <div className="w-12 h-px bg-ink/20 my-6" />
           <p className="text-ink/70 leading-relaxed">
             Desa Gempolsewu adalah desa pesisir di Kecamatan Rowosari, Kabupaten Kendal, dengan
@@ -61,8 +68,8 @@ export default function Profil() {
         </FadeIn>
         <FadeIn delay={150}>
           <div className="relative">
-           <img src="/images/logo.png" alt="Pantai Moris" className="w-full h-[380px] object-cover rounded-2xl" />
-          <div className="absolute -bottom-6 left-6 right-6 bg-mist rounded-xl p-5 shadow-lg">
+           <img src="/images/logo.png" alt="Logo Pokdarwis Tawang Laut" className="w-full h-[380px] object-contain bg-mist rounded-2xl p-10" />
+          <div className="absolute -bottom-6 left-6 right-6 bg-white rounded-xl p-5 shadow-lg border border-ink/5">
               <p className="text-sm italic text-ink/80">"Keindahan Pesisir, Kebanggaan Desa"</p>
               <p className="text-xs text-ink/50 mt-2">— Tagline Pokdarwis Tawang Laut</p>
             </div>
