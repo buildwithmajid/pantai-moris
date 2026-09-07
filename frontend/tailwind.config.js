@@ -21,17 +21,17 @@ export default {
         display: ['"Playfair Display"', 'serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
-           keyframes: {
+             keyframes: {
         shimmer: {
           '100%': { transform: 'translateX(100%)' }
         },
-        kenburns: {
-          '0%': { transform: 'scale(1)' },
-          '100%': { transform: 'scale(1.12)' }
+        'gradient-move': {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' }
         }
       },
       animation: {
-        kenburns: 'kenburns 18s ease-in-out infinite alternate'
+        'gradient-move': 'gradient-move 4s ease infinite'
       }
     }
   },
