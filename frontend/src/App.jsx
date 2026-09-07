@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import PageTransition from './components/PageTransition'
+import WaveTransitionOverlay from './components/WaveTransitionOverlay'
 import Home from './pages/Home'
 import Profil from './pages/Profil'
 import Pesona from './pages/Pesona'
@@ -33,6 +34,7 @@ function PublicLayout() {
   return (
     <>
       <ScrollProgress />
+      <WaveTransitionOverlay />
       <Navbar />
       <main className={isHome ? '' : 'pt-[68px]'}>
         <PageTransition />

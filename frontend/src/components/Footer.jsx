@@ -17,9 +17,8 @@ const INSTITUSI = [
 ]
 
 const SOSMED = [
-  { nama: 'Instagram', href: '#', label: 'IG' },
-  { nama: 'YouTube', href: '#', label: 'YT' },
-  { nama: 'TikTok', href: '#', label: 'TT' }
+  { nama: 'Instagram', href: 'https://www.instagram.com/pokdarwis.tawanglaut/', label: 'IG' },
+ 
 ]
 
 function IconPin() {
@@ -134,7 +133,7 @@ export default function Footer() {
           <ul className="space-y-4 text-sm">
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconPhone /></span>
-              <a href="tel:082133201260" className="hover:text-accent transition-colors">082133201260 </a>
+              <a href="tel:083109465252" className="hover:text-accent transition-colors">083109465252 </a>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconClock /></span>

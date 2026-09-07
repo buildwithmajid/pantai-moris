@@ -17,11 +17,11 @@ import Skeleton from '../components/Skeleton'
 const VantaWaves = lazy(() => import('../components/VantaWaves'))
 
 const AKTIVITAS = [
-  { judul: 'Susur Pesisir Utara', deskripsi: 'Berjalan santai di garis pantai yang landai, cocok untuk sore hari.' },
-  { judul: 'Melihat Dua Mercusuar', deskripsi: 'Landmark khas kawasan, penanda arah bagi nelayan sejak dulu.' },
-  { judul: 'Spot Foto "I Love MORIS"', deskripsi: 'Ikon foto berbahan ecobrick hasil karya warga dan Pokdarwis.' },
-  { judul: 'Gugur Gunung Green Action', deskripsi: 'Ikut kerja bakti rutin menjaga kebersihan kawasan pesisir.' },
-  { judul: 'Penanaman Cemara Laut', deskripsi: 'Lihat langsung program penghijauan pesisir yang terus berjalan.' }
+  { judul: 'Susur Pesisir Utara', deskripsi: 'Berjalan santai di garis pantai yang landai, cocok untuk sore hari.', gambar_url: '/images/aktivitas-susur-pesisir.jpg' },
+  { judul: 'Melihat Dua Mercusuar', deskripsi: 'Landmark khas kawasan, penanda arah bagi nelayan sejak dulu.', gambar_url: '/images/aktivitas-mercusuar.jpg' },
+  { judul: 'Spot Foto "I Love MORIS"', deskripsi: 'Ikon foto berbahan ecobrick hasil karya warga dan Pokdarwis.', gambar_url: '/images/aktivitas-spot-foto.jpg' },
+  { judul: 'Gugur Gunung Green Action', deskripsi: 'Ikut kerja bakti rutin menjaga kebersihan kawasan pesisir.', gambar_url: '/images/aktivitas-green-action.jpg' },
+  { judul: 'Penanaman Cemara Laut', deskripsi: 'Lihat langsung program penghijauan pesisir yang terus berjalan.', gambar_url: '/images/aktivitas-cemara-laut.jpg' }
 ]
 
 export default function Home() {
@@ -62,7 +62,6 @@ export default function Home() {
             muted
             loop
             playsInline
-            preload="metadata"
           />
         </div>
         <div className="absolute inset-0 bg-black/35" />
