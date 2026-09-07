@@ -62,6 +62,7 @@ export default function Home() {
             muted
             loop
             playsInline
+            preload="metadata"
           />
         </div>
         <div className="absolute inset-0 bg-black/35" />

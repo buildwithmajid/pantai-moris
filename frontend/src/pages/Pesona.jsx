@@ -28,7 +28,7 @@ export default function Pesona() {
           <article key={item.id}>
             <div className="relative rounded-2xl overflow-hidden h-[300px] mb-5">
   {item.gambar_url ? (
-    <img src={item.gambar_url} alt={item.judul} className="absolute inset-0 w-full h-full object-cover" />
+    <img src={item.gambar_url} alt={item.judul} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
   ) : (
     <PhotoBlock className="absolute inset-0 rounded-none" />
   )}

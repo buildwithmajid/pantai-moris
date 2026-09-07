@@ -107,7 +107,7 @@ export default function Footer() {
             </p>
             <div className="flex items-center gap-3 mt-4">
               {INSTITUSI.map((it) => (
-                <img key={it.nama} src={it.logo} alt={it.nama} title={it.nama} className="w-9 h-9 rounded-full object-contain border border-ink/10 p-1" />
+                <img key={it.nama} src={it.logo} alt={it.nama} title={it.nama} loading="lazy" decoding="async" width="36" height="36" className="w-9 h-9 rounded-full object-contain border border-ink/10 p-1" />
               ))}
             </div>
           </div>

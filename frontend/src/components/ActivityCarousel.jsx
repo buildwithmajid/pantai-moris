@@ -29,7 +29,7 @@ export default function ActivityCarousel({ items }) {
               }
             >
               {item.gambar_url ? (
-                <img src={item.gambar_url} alt={item.judul} className="absolute inset-0 w-full h-full object-cover" />
+                <img src={item.gambar_url} alt={item.judul} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
               ) : (
                 <PhotoBlock className="absolute inset-0 rounded-none" />
               )}

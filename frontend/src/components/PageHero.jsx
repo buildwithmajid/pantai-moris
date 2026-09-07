@@ -19,7 +19,7 @@ export default function PageHero({ eyebrow, title, subtitle, image, height = 'h-
       {image ? (
         <>
           <div ref={bgRef} className="absolute inset-0 h-[130%] -top-[15%]">
-            <img src={image} alt={title} className="w-full h-full object-cover" />
+            <img src={image} alt={title} loading="eager" decoding="async" fetchpriority="high" className="w-full h-full object-cover" />
           </div>
           <div className="absolute inset-0 bg-black/45" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-navy/10 to-navy/30" />

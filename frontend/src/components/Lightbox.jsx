@@ -50,6 +50,8 @@ export default function Lightbox({ photos, index, onClose, onPrev, onNext }) {
           <img
             src={photo.url}
             alt={photo.judul || 'Foto Pantai Moris'}
+            loading="eager"
+            decoding="async"
             className="w-full h-full max-h-[80vh] object-contain rounded-lg"
           />
         )}

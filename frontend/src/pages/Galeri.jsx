@@ -133,6 +133,8 @@ export default function Galeri() {
                       <img
                         src={photo.url}
                         alt={photo.judul}
+                        loading={i < 4 ? 'eager' : 'lazy'}
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-navy/70 via-navy/0 to-navy/0 opacity-0 group-hover:opacity-100 transition-opacity duration-400" />

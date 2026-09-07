@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { api } from '../lib/api'
+import { compressImage } from '../lib/compressImage'
 
 const KATEGORI_OPSI = ['Kegiatan', 'Budaya', 'Layanan', 'Konservasi', 'Acara', 'Pengembangan']
 
@@ -39,10 +40,11 @@ export default function AdminKabarForm() {
   }
 
   async function handleFile(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+    const rawFile = e.target.files?.[0]
+    if (!rawFile) return
     setUploading(true)
     setError('')
+    const file = await compressImage(rawFile)
     const path = `${Date.now()}-${file.name}`
     const { error: uploadError } = await supabase.storage.from('kabar-images').upload(path, file)
     setUploading(false)
