@@ -1,25 +1,32 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { useAuth } from './useAuth'
 
 export default function AdminLogin() {
+  const user = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+
+  if (user) {
+    return <Navigate to="/admin" replace />
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error: loginError } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
-    if (error) {
+    if (loginError) {
       setError('Email atau kata sandi salah. Silakan coba lagi.')
       return
     }
-    navigate('/admin')
+    navigate('/admin', { replace: true })
   }
 
   return (
@@ -32,9 +39,11 @@ export default function AdminLogin() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium mb-2">Email</label>
+            <label htmlFor="admin-email" className="block text-sm font-medium mb-2">Email</label>
             <input
+              id="admin-email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -43,15 +52,26 @@ export default function AdminLogin() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-2">Kata Sandi</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border border-ink/20 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent/40"
-              placeholder="••••••••"
-            />
+            <label htmlFor="admin-password" className="block text-sm font-medium mb-2">Kata Sandi</label>
+            <div className="relative">
+              <input
+                id="admin-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full border border-ink/20 rounded-xl px-4 py-3 pr-16 text-base focus:outline-none focus:ring-2 focus:ring-accent/40"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink/50 hover:text-accent px-1.5 py-1"
+              >
+                {showPassword ? 'Sembunyi' : 'Lihat'}
+              </button>
+            </div>
           </div>
 
           {error && (

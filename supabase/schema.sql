@@ -1,10 +1,24 @@
 -- =====================================================================
 -- SKEMA DATABASE - PANTAI MORIS (dikelola Pokdarwis Tawang Laut)
 -- Jalankan file ini di Supabase Dashboard > SQL Editor > New Query
+-- Aman dijalankan ulang (idempotent).
 -- =====================================================================
 
 -- Pastikan extension untuk UUID tersedia
 create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------------
+-- HELPER KEAMANAN: pastikan hanya user dengan app_metadata.role = 'admin'
+-- yang boleh menulis data atau melihat draft.
+-- PENTING: Matikan juga "Allow new users to sign up" di Supabase Auth!
+-- ---------------------------------------------------------------------
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);
+$$;
 
 -- ---------------------------------------------------------------------
 -- TABEL: kabar  (berita / artikel di halaman "Kabar")
@@ -13,7 +27,7 @@ create table if not exists kabar (
   id uuid primary key default gen_random_uuid(),
   judul text not null,
   slug text not null unique,
-  kategori text not null default 'Kegiatan',      -- Kegiatan | Budaya | Layanan | Konservasi | Acara ...
+  kategori text not null default 'Kegiatan',      -- Kegiatan | Budaya | Layanan | Konservasi | Acara | Pengembangan
   ringkasan text not null,                         -- teks singkat untuk kartu
   konten text not null,                            -- isi lengkap artikel
   gambar_url text,                                 -- url gambar (Supabase Storage)
@@ -22,6 +36,8 @@ create table if not exists kabar (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+create index if not exists idx_kabar_published_tanggal on kabar (published, tanggal desc);
 
 -- ---------------------------------------------------------------------
 -- TABEL: pesona  (kartu "Pesona Yang Tak Terlupakan")
@@ -35,6 +51,35 @@ create table if not exists pesona (
   urutan int not null default 0,   -- untuk mengatur posisi tampil
   created_at timestamptz not null default now()
 );
+
+create index if not exists idx_pesona_urutan on pesona (urutan asc);
+
+-- ---------------------------------------------------------------------
+-- TABEL: galeri  (foto & video dokumentasi di halaman "Galeri")
+-- ---------------------------------------------------------------------
+create table if not exists galeri (
+  id uuid primary key default gen_random_uuid(),
+  judul text not null default '',
+  gambar_url text not null,
+  tipe text not null default 'foto' check (tipe in ('foto', 'video')),
+  video_url text,
+  urutan int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- Migrasi aman untuk database lama yang belum memiliki kolom tipe / video_url
+alter table galeri add column if not exists tipe text not null default 'foto';
+alter table galeri add column if not exists video_url text;
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'galeri_tipe_check'
+  ) then
+    alter table galeri add constraint galeri_tipe_check check (tipe in ('foto', 'video'));
+  end if;
+end $$;
+
+create index if not exists idx_galeri_urutan on galeri (urutan asc);
 
 -- ---------------------------------------------------------------------
 -- TRIGGER: otomatis update kolom updated_at
@@ -54,63 +99,89 @@ for each row execute procedure set_updated_at();
 
 -- =====================================================================
 -- ROW LEVEL SECURITY (RLS)
--- Pengunjung (anon) hanya boleh MEMBACA data yang published.
--- Semua tulis (insert/update/delete) hanya lewat backend (service role),
--- backend akan memverifikasi admin sudah login sebelum menulis.
+-- Pengunjung publik hanya boleh MEMBACA data yang diizinkan.
+-- Hanya user dengan app_metadata.role = 'admin' (via public.is_admin())
+-- yang boleh membaca draft kabar atau menulis ke pesona / galeri.
 -- =====================================================================
 alter table kabar enable row level security;
 alter table pesona enable row level security;
+alter table galeri enable row level security;
 
+drop policy if exists "kabar_public_read" on kabar;
 create policy "kabar_public_read" on kabar
   for select using (published = true);
 
--- Admin yang sudah login (lewat Supabase Auth) boleh melihat SEMUA berita,
--- termasuk draft yang belum published, langsung dari frontend.
+drop policy if exists "kabar_admin_read_all" on kabar;
 create policy "kabar_admin_read_all" on kabar
-  for select to authenticated using (true);
+  for select to authenticated using (public.is_admin());
 
+drop policy if exists "pesona_public_read" on pesona;
 create policy "pesona_public_read" on pesona
   for select using (true);
 
--- Catatan: untuk KABAR, tulis (insert/update/delete) tetap lewat backend
--- Express (SUPABASE_SERVICE_ROLE_KEY) seperti sebelumnya — tidak diubah.
--- Untuk PESONA & GALERI, admin panel menulis LANGSUNG lewat Supabase Auth
--- (lebih sederhana, tidak perlu endpoint backend tambahan). Makanya kedua
--- tabel ini punya policy ALL untuk role "authenticated" di bawah.
+drop policy if exists "pesona_admin_write" on pesona;
+create policy "pesona_admin_write" on pesona
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
--- ---------------------------------------------------------------------
--- TABEL: galeri  (foto dokumentasi di halaman "Galeri")
--- ---------------------------------------------------------------------
-create table if not exists galeri (
-  id uuid primary key default gen_random_uuid(),
-  judul text not null,
-  gambar_url text not null,
-  urutan int not null default 0,
-  created_at timestamptz not null default now()
-);
-
-alter table galeri enable row level security;
-
+drop policy if exists "galeri_public_read" on galeri;
 create policy "galeri_public_read" on galeri
   for select using (true);
 
--- Admin (siapa pun yang sudah login lewat Supabase Auth) boleh
--- tambah/ubah/hapus pesona & galeri langsung dari frontend.
-create policy "pesona_admin_write" on pesona
-  for all to authenticated using (true) with check (true);
-
+drop policy if exists "galeri_admin_write" on galeri;
 create policy "galeri_admin_write" on galeri
-  for all to authenticated using (true) with check (true);
-
-insert into galeri (judul, gambar_url, urutan) values
-('Muara Kali Kuto', '/images/pantaimoris.jfif', 1)
-on conflict do nothing;
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
 
 -- =====================================================================
--- CONTOH DATA AWAL (boleh dihapus/disesuaikan)
--- Disesuaikan dengan kegiatan nyata Pokdarwis Tawang Laut — belum ada
--- program mangrove, jadi TIDAK dimasukkan sebagai contoh berita.
+-- SUPABASE STORAGE BUCKETS & POLICIES
+-- Bucket publik untuk foto berita, pesona, dan galeri.
+-- Baca: publik | Upload / Ubah / Hapus: admin saja (public.is_admin())
 -- =====================================================================
+insert into storage.buckets (id, name, public)
+values
+  ('kabar-images', 'kabar-images', true),
+  ('pesona-images', 'pesona-images', true),
+  ('galeri-images', 'galeri-images', true)
+on conflict (id) do update set public = excluded.public;
+
+drop policy if exists "moris_storage_public_read" on storage.objects;
+create policy "moris_storage_public_read" on storage.objects
+  for select using (bucket_id in ('kabar-images', 'pesona-images', 'galeri-images'));
+
+drop policy if exists "moris_storage_admin_insert" on storage.objects;
+create policy "moris_storage_admin_insert" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id in ('kabar-images', 'pesona-images', 'galeri-images')
+    and public.is_admin()
+  );
+
+drop policy if exists "moris_storage_admin_update" on storage.objects;
+create policy "moris_storage_admin_update" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id in ('kabar-images', 'pesona-images', 'galeri-images')
+    and public.is_admin()
+  );
+
+drop policy if exists "moris_storage_admin_delete" on storage.objects;
+create policy "moris_storage_admin_delete" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id in ('kabar-images', 'pesona-images', 'galeri-images')
+    and public.is_admin()
+  );
+
+-- =====================================================================
+-- CONTOH DATA AWAL (idempotent — tidak menggandakan data jika dijalankan ulang)
+-- =====================================================================
+insert into galeri (judul, gambar_url, tipe, urutan)
+select 'Muara Kali Kuto', '/images/pantaimoris.jfif', 'foto', 1
+where not exists (select 1 from galeri where judul = 'Muara Kali Kuto');
+
 insert into kabar (judul, slug, kategori, ringkasan, konten, gambar_url, tanggal)
 values
 (
@@ -142,9 +213,21 @@ values
 )
 on conflict (slug) do nothing;
 
-insert into pesona (judul, deskripsi, label, urutan) values
-('Muara Kali Kuto', 'Pertemuan sakral antara sungai dan samudra yang menciptakan ekosistem pesisir yang unik.', 'IKONIK', 1),
-('Pesisir Utara', 'Garis pantai yang landai, sempurna untuk meditasi sore hari.', null, 2),
-('Dua Mercusuar', 'Penanda khas kawasan Pantai Moro Istimewa yang berfungsi sebagai penunjuk arah bagi nelayan.', null, 3),
-('Budaya Gempolsewu', 'Kearifan lokal yang menyatu dengan ombak, termasuk kesenian Barongan Putro Setyo Budoyo.', null, 4)
-on conflict do nothing;
+insert into pesona (judul, deskripsi, label, urutan)
+select v.judul, v.deskripsi, v.label, v.urutan
+from (values
+  ('Muara Kali Kuto', 'Pertemuan sakral antara sungai dan samudra yang menciptakan ekosistem pesisir yang unik.', 'IKONIK', 1),
+  ('Pesisir Utara', 'Garis pantai yang landai, sempurna untuk meditasi sore hari.', null, 2),
+  ('Dua Mercusuar', 'Penanda khas kawasan Pantai Moro Istimewa yang berfungsi sebagai penunjuk arah bagi nelayan.', null, 3),
+  ('Budaya Gempolsewu', 'Kearifan lokal yang menyatu dengan ombak, termasuk kesenian Barongan Putro Setyo Budoyo.', null, 4)
+) as v(judul, deskripsi, label, urutan)
+where not exists (select 1 from pesona p where p.judul = v.judul);
+
+-- =====================================================================
+-- LANGKAH AKTIVASI ADMIN (JALANKAN SEKALI SETELAH BUAT USER DI AUTH)
+-- Ganti email di bawah dengan email akun admin Pokdarwis yang dibuat:
+--
+-- update auth.users
+-- set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+-- where email = 'admin@pantaimoris.id';
+-- =====================================================================

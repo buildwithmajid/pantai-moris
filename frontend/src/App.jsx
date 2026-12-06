@@ -1,43 +1,59 @@
-import { Routes, Route, useLocation } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import PageTransition from './components/PageTransition'
 import WaveTransitionOverlay from './components/WaveTransitionOverlay'
-import Home from './pages/Home'
-import Profil from './pages/Profil'
-import Pesona from './pages/Pesona'
-import Kabar from './pages/Kabar'
-import KabarDetail from './pages/KabarDetail'
-import SejarahGeologi from './pages/SejarahGeologi'
-import Galeri from './pages/Galeri'
-import AdminLogin from './admin/AdminLogin'
-import AdminLayout from './admin/AdminLayout'
-import AdminDashboard from './admin/AdminDashboard'
-import AdminKabarList from './admin/AdminKabarList'
-import AdminKabarForm from './admin/AdminKabarForm'
-import AdminPesonaList from './admin/AdminPesonaList'
-import AdminPesonaForm from './admin/AdminPesonaForm'
-import AdminGaleriList from './admin/AdminGaleriList'
 import ScrollProgress from './components/ScrollProgress'
+import ScrollToTop from './components/ScrollToTop'
+import ErrorBoundary from './components/ErrorBoundary'
+import Home from './pages/Home'
 
-// Navbar & Footer statis di sini, gak ikut animasi pas pindah halaman.
-// Cuma konten di dalam <PageTransition> (lewat <Outlet/>) yang animasi.
-// Navbar-nya "fixed" (bukan sticky) supaya bisa transparan menyatu dengan
-// hero di Beranda. Karena fixed, dia lepas dari alur normal — jadi di
-// semua halaman SELAIN Beranda kita kasih padding-top manual (pt-[68px])
-// biar konten nggak ketutup navbar. Beranda tidak perlu, karena hero-nya
-// memang didesain full-bleed dari atas, tepat di belakang navbar transparan.
+// Lazy-load halaman sekunder dan seluruh panel Admin agar bundle awal tetap ringan
+const Profil = lazy(() => import('./pages/Profil'))
+const Pesona = lazy(() => import('./pages/Pesona'))
+const SejarahGeologi = lazy(() => import('./pages/SejarahGeologi'))
+const Kabar = lazy(() => import('./pages/Kabar'))
+const KabarDetail = lazy(() => import('./pages/KabarDetail'))
+const Galeri = lazy(() => import('./pages/Galeri'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+
+const AdminLogin = lazy(() => import('./admin/AdminLogin'))
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const AdminDashboard = lazy(() => import('./admin/AdminDashboard'))
+const AdminKabarList = lazy(() => import('./admin/AdminKabarList'))
+const AdminKabarForm = lazy(() => import('./admin/AdminKabarForm'))
+const AdminPesonaList = lazy(() => import('./admin/AdminPesonaList'))
+const AdminPesonaForm = lazy(() => import('./admin/AdminPesonaForm'))
+const AdminGaleriList = lazy(() => import('./admin/AdminGaleriList'))
+
+function PageFallback() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center text-ink/50 text-sm">
+      Memuat halaman…
+    </div>
+  )
+}
+
 function PublicLayout() {
   const location = useLocation()
   const isHome = location.pathname === '/'
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-navy focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm"
+      >
+        Lewati ke konten utama
+      </a>
       <ScrollProgress />
       <WaveTransitionOverlay />
       <Navbar />
-      <main className={isHome ? '' : 'pt-[68px]'}>
-        <PageTransition />
+      <main id="main-content" className={isHome ? '' : 'pt-[68px]'}>
+        <Suspense fallback={<PageFallback />}>
+          <PageTransition />
+        </Suspense>
       </main>
       <Footer />
     </>
@@ -46,29 +62,37 @@ function PublicLayout() {
 
 export default function App() {
   return (
-    <Routes>
-      {/* ===== Halaman Pengunjung ===== */}
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/profil" element={<Profil />} />
-        <Route path="/pesona" element={<Pesona />} />
-        <Route path="/pesona/sejarah-geologi" element={<SejarahGeologi />} />
-        <Route path="/kabar" element={<Kabar />} />
-        <Route path="/kabar/:slug" element={<KabarDetail />} />
-        <Route path="/galeri" element={<Galeri />} />
-      </Route>
-      {/* ===== Halaman Admin (tanpa transisi/navbar publik) ===== */}
-      <Route path="/admin/login" element={<AdminLogin />} />
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboard />} />
-        <Route path="kabar" element={<AdminKabarList />} />
-        <Route path="kabar/baru" element={<AdminKabarForm />} />
-        <Route path="kabar/:id" element={<AdminKabarForm />} />
-        <Route path="pesona" element={<AdminPesonaList />} />
-        <Route path="pesona/baru" element={<AdminPesonaForm />} />
-        <Route path="pesona/:id" element={<AdminPesonaForm />} />
-        <Route path="galeri" element={<AdminGaleriList />} />
-      </Route>
-    </Routes>
+    <ErrorBoundary>
+      <ScrollToTop />
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          {/* ===== Halaman Pengunjung ===== */}
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/profil" element={<Profil />} />
+            <Route path="/pesona" element={<Pesona />} />
+            <Route path="/pesona/sejarah-geologi" element={<SejarahGeologi />} />
+            <Route path="/kabar" element={<Kabar />} />
+            <Route path="/kabar/:slug" element={<KabarDetail />} />
+            <Route path="/galeri" element={<Galeri />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+
+          {/* ===== Halaman Admin (tanpa transisi/navbar publik) ===== */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="kabar" element={<AdminKabarList />} />
+            <Route path="kabar/baru" element={<AdminKabarForm />} />
+            <Route path="kabar/:id" element={<AdminKabarForm />} />
+            <Route path="pesona" element={<AdminPesonaList />} />
+            <Route path="pesona/baru" element={<AdminPesonaForm />} />
+            <Route path="pesona/:id" element={<AdminPesonaForm />} />
+            <Route path="galeri" element={<AdminGaleriList />} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   )
 }

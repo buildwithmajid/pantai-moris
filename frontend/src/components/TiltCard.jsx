@@ -5,6 +5,7 @@ export default function TiltCard({ children, className = '', maxTilt = 8 }) {
   const [style, setStyle] = useState({})
 
   function handleMouseMove(e) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const el = ref.current
     if (!el) return
     const rect = el.getBoundingClientRect()

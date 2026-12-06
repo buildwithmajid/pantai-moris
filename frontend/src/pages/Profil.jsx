@@ -1,9 +1,9 @@
-import PhotoBlock from '../components/PhotoBlock'
 import SectionEyebrow from '../components/SectionEyebrow'
 import FadeIn from '../components/FadeIn'
 import AnimatedCounter from '../components/AnimatedCounter'
 import BlobDecor from '../components/BlobDecor'
 import PageHero from '../components/PageHero'
+import { usePageMeta } from '../lib/usePageMeta'
 
 const MISI = [
   'Membangun kelembagaan Pokdarwis yang solid, terstruktur, dan berkelanjutan.',
@@ -42,13 +42,19 @@ const BIDANG = [
 ]
 
 export default function Profil() {
+  usePageMeta({
+    title: 'Profil Pokdarwis Tawang Laut',
+    description:
+      'Profil Desa Gempolsewu, visi misi, nilai budaya kerja, dan struktur kepengurusan Pokdarwis Tawang Laut pengelola Pantai Moris.'
+  })
+
   return (
     <div>
       <PageHero
         eyebrow="Profil Kelembagaan"
         title="Kelompok Sadar Wisata Tawang Laut"
         subtitle="Mengenal lebih dekat pengelola kawasan wisata Pantai Moris, Desa Gempolsewu."
-        image="/images/pantaimoris.jfif"
+        image="/images/pantaimoris.jpg"
       />
       <section className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
         <FadeIn>
@@ -228,8 +234,14 @@ export default function Profil() {
       <section className="max-w-6xl mx-auto px-6 pb-24">
         <FadeIn>
           <div className="relative rounded-2xl overflow-hidden h-[380px]">
-            <PhotoBlock className="absolute inset-0 rounded-none" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+            <img
+              src="/images/aktivitas-susur-pesisir.jpg"
+              alt="Panorama pesisir Pantai Moris, Desa Gempolsewu"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
             <p className="absolute bottom-8 left-8 right-8 text-white font-display text-2xl md:text-3xl font-semibold max-w-lg">
               Keindahan Pesisir, Kebanggaan Desa.
             </p>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { api } from '../lib/api'
+import { formatTanggalID } from '../lib/helpers'
 
 export default function AdminKabarList() {
   const [items, setItems] = useState(null)
@@ -65,7 +66,7 @@ export default function AdminKabarList() {
               </div>
               <div className="font-display text-lg font-semibold mt-2 truncate">{item.judul}</div>
               <div className="text-sm text-ink/50">
-                {new Date(item.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}
+                {formatTanggalID(item.tanggal)}
               </div>
             </div>
             <Link

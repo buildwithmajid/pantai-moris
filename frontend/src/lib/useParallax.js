@@ -4,6 +4,7 @@ export function useParallax(ref, speed = 0.3) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
 
     let ticking = false
     function onScroll() {

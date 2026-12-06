@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import SectionEyebrow from '../components/SectionEyebrow'
+import { usePageMeta } from '../lib/usePageMeta'
 
 const FASE = [
   {
@@ -47,6 +48,12 @@ const FASE = [
 ]
 
 export default function SejarahGeologi() {
+  usePageMeta({
+    title: 'Sejarah Geologi Kawasan Gempolsewu',
+    description:
+      'Empat fase geologi terbentuknya kawasan pesisir Desa Gempolsewu dan Pantai Moris dari Miosen Awal hingga kondisi modern.'
+  })
+
   return (
     <div>
       <section className="max-w-3xl mx-auto px-6 pt-16 pb-8">
@@ -70,7 +77,11 @@ export default function SejarahGeologi() {
           <img
             src={fase.gambar}
             alt={fase.judul}
-            className="w-full rounded-2xl border border-ink/10 mb-8"
+            loading={fase.nomor === 1 ? 'eager' : 'lazy'}
+            decoding="async"
+            width="1000"
+            height="540"
+            className="w-full h-auto rounded-2xl border border-ink/10 mb-8"
           />
           <div className="flex items-baseline gap-3 mb-4">
             <span className="font-display text-3xl text-accent/40 font-semibold">

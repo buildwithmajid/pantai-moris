@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 export default function FadeIn({ children, className = '', delay = 0, as: Tag = 'div' }) {
   const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  )
 
   useEffect(() => {
+    if (visible) return
     const el = ref.current
     if (!el) return
 
@@ -19,14 +22,14 @@ export default function FadeIn({ children, className = '', delay = 0, as: Tag = 
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [visible])
 
   return (
     <Tag
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={visible ? undefined : { transitionDelay: `${delay}ms` }}
       className={
-        'transition-all duration-700 ease-out ' +
+        'transition-all duration-700 ease-out motion-reduce:transition-none ' +
         (visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8') +
         ' ' + className
       }

@@ -6,12 +6,17 @@ const supabaseUrl = process.env.SUPABASE_URL
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
 if (!supabaseUrl || !serviceRoleKey) {
-  console.warn(
-    '[Pantai Moris Backend] SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY belum diisi. ' +
-    'Salin backend/.env.example menjadi backend/.env dan isi nilainya.'
+  throw new Error(
+    '[Pantai Moris Backend] SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY wajib diisi. ' +
+    'Salin backend/.env.example menjadi backend/.env dan lengkapi nilainya.'
   )
 }
 
-// Client ini pakai SERVICE ROLE KEY -> bisa menulis data (melewati RLS).
+// Client ini memakai SERVICE ROLE KEY -> melewati RLS.
 // HANYA dipakai di server, tidak pernah dikirim ke browser.
-export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey)
+export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+  auth: {
+    autoRefreshToken: false,
+    persistSession: false
+  }
+})

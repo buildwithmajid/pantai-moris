@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
+import { extractStoragePath } from '../lib/helpers'
 
 export default function AdminPesonaList() {
   const [items, setItems] = useState(null)
@@ -19,10 +20,14 @@ export default function AdminPesonaList() {
     const { error } = await supabase.from('pesona').delete().eq('id', item.id)
     if (error) {
       setMessage(`Gagal menghapus: ${error.message}`)
-    } else {
-      setMessage(`Pesona "${item.judul}" berhasil dihapus.`)
-      load()
+      return
     }
+    const storagePath = extractStoragePath(item.gambar_url, 'pesona-images')
+    if (storagePath) {
+      await supabase.storage.from('pesona-images').remove([storagePath]).catch(() => {})
+    }
+    setMessage(`Pesona "${item.judul}" berhasil dihapus.`)
+    load()
   }
 
   return (
@@ -56,7 +61,7 @@ export default function AdminPesonaList() {
         {items?.map((item) => (
           <div key={item.id} className="bg-white rounded-2xl p-5 flex items-center gap-4 border border-ink/5">
             {item.gambar_url ? (
-              <img src={item.gambar_url} alt={item.judul} className="w-20 h-16 rounded-xl object-cover shrink-0" />
+              <img src={item.gambar_url} alt={item.judul} loading="lazy" decoding="async" className="w-20 h-16 rounded-xl object-cover shrink-0" />
             ) : (
               <div className="w-20 h-16 rounded-xl bg-mist shrink-0 flex items-center justify-center text-ink/30 text-xs">Belum ada foto</div>
             )}
@@ -75,6 +80,7 @@ export default function AdminPesonaList() {
               Ubah
             </Link>
             <button
+              type="button"
               onClick={() => handleDelete(item)}
               className="shrink-0 text-sm font-medium border border-red-200 text-red-600 rounded-xl px-4 py-2.5 hover:bg-red-50 transition-colors"
             >

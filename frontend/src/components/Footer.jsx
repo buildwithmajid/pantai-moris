@@ -36,14 +36,6 @@ function IconPhone() {
     </svg>
   )
 }
-function IconMail() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="4" width="20" height="16" rx="2" />
-      <path d="m22 6-10 7L2 6" />
-    </svg>
-  )
-}
 function IconClock() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -93,7 +85,14 @@ export default function Footer() {
 
           <div className="flex items-center gap-3 mt-5">
             {SOSMED.map((s) => (
-              <a key={s.nama} href={s.href} aria-label={s.nama} className="w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-xs font-semibold hover:border-accent hover:text-accent transition-colors">
+              <a
+                key={s.nama}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.nama}
+                className="w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-xs font-semibold hover:border-accent hover:text-accent transition-colors"
+              >
                 {s.label}
               </a>
             ))}
@@ -133,7 +132,19 @@ export default function Footer() {
           <ul className="space-y-4 text-sm">
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconPhone /></span>
-              <a href="tel:083109465252" className="hover:text-accent transition-colors">083109465252 </a>
+              <div>
+                <a href="tel:+6283109465252" className="block font-medium text-ink hover:text-accent transition-colors">
+                  0831-0946-5252
+                </a>
+                <a
+                  href="https://wa.me/6283109465252?text=Halo%20Pokdarwis%20Tawang%20Laut%2C%20saya%20ingin%20bertanya%20tentang%20Pantai%20Moris."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block text-xs font-medium text-accent hover:underline mt-0.5"
+                >
+                  Chat via WhatsApp ↗
+                </a>
+              </div>
             </li>
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconClock /></span>
@@ -169,9 +180,7 @@ export default function Footer() {
         <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center gap-3 justify-between text-xs text-ink/50">
           <span>© {new Date().getFullYear()} Pokdarwis Tawang Laut. Semua hak dilindungi.</span>
           <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-accent transition-colors">Kebijakan Privasi</a>
-            <a href="#" className="hover:text-accent transition-colors">Syarat &amp; Ketentuan</a>
-            <button onClick={scrollTop} className="flex items-center gap-1 font-medium text-ink/70 hover:text-accent transition-colors">
+            <button type="button" onClick={scrollTop} className="flex items-center gap-1 font-medium text-ink/70 hover:text-accent transition-colors">
               Ke atas <IconArrowUp />
             </button>
           </div>

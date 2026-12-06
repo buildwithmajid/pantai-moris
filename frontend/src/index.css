@@ -6,19 +6,46 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   @apply bg-sand text-ink font-sans antialiased;
 }
 
 /* Label kecil huruf besar berjarak, dipakai berulang di desain (eyebrow text) */
 .eyebrow {
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   @apply text-xs font-semibold tracking-[0.18em] uppercase text-accent;
 }
 
+/* Sembunyikan scrollbar horizontal (dipakai di carousel aktivitas) */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Mencegah halaman di belakang modal <dialog> ikut ter-scroll */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.9);
+}
+
 /* Fokus keyboard terlihat jelas untuk aksesibilitas */
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid #E36F2C;
   outline-offset: 2px;
 }

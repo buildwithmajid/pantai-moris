@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { getYoutubeThumbnail, getYoutubeId } from '../lib/youtube'
 import { compressImage } from '../lib/compressImage'
+import { extractStoragePath, sanitizeFileName } from '../lib/helpers'
+
+const MAX_RAW_FILE_BYTES = 15 * 1024 * 1024
 
 export default function AdminGaleriList() {
   const [items, setItems] = useState(null)
@@ -9,9 +12,12 @@ export default function AdminGaleriList() {
   const [tab, setTab] = useState('foto') // 'foto' | 'video'
 
   const [form, setForm] = useState({ judul: '', gambar_url: '', urutan: 0, video_url: '' })
+  const [editingId, setEditingId] = useState(null)
+  const [editDraft, setEditDraft] = useState({ judul: '', urutan: 0 })
   const [uploading, setUploading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const fileInputRef = useRef(null)
 
   async function load() {
     const { data } = await supabase.from('galeri').select('*').order('urutan')
@@ -24,18 +30,36 @@ export default function AdminGaleriList() {
   async function handleFile(e) {
     const rawFile = e.target.files?.[0]
     if (!rawFile) return
-    setUploading(true)
-    setError('')
-    const file = await compressImage(rawFile)
-    const path = `${Date.now()}-${file.name}`
-    const { error: uploadError } = await supabase.storage.from('galeri-images').upload(path, file)
-    setUploading(false)
-    if (uploadError) {
-      setError('Gagal mengunggah gambar. Pastikan bucket "galeri-images" (Public) sudah dibuat di Supabase Storage.')
+
+    if (!rawFile.type.startsWith('image/')) {
+      setError('File harus berupa gambar (JPG, PNG, atau WebP).')
+      e.target.value = ''
       return
     }
-    const { data } = supabase.storage.from('galeri-images').getPublicUrl(path)
-    setForm((f) => ({ ...f, gambar_url: data.publicUrl }))
+    if (rawFile.size > MAX_RAW_FILE_BYTES) {
+      setError('Ukuran file terlalu besar (maksimal 15 MB).')
+      e.target.value = ''
+      return
+    }
+
+    setUploading(true)
+    setError('')
+    try {
+      const file = await compressImage(rawFile)
+      const path = `${Date.now()}-${sanitizeFileName(file.name)}`
+      const { error: uploadError } = await supabase.storage.from('galeri-images').upload(path, file)
+      if (uploadError) {
+        setError('Gagal mengunggah gambar. Pastikan bucket "galeri-images" dan hak akses admin sudah aktif di Supabase.')
+        return
+      }
+      const { data } = supabase.storage.from('galeri-images').getPublicUrl(path)
+      setForm((f) => ({ ...f, gambar_url: data.publicUrl }))
+    } catch (err) {
+      setError(err?.message || 'Gagal memproses gambar. Coba gunakan file JPG atau PNG.')
+      e.target.value = ''
+    } finally {
+      setUploading(false)
+    }
   }
 
   async function handleAdd(e) {
@@ -50,8 +74,8 @@ export default function AdminGaleriList() {
         return
       }
       payload = {
-        judul: form.judul,
-        gambar_url: getYoutubeThumbnail(form.video_url), // thumbnail otomatis dari YouTube, tidak makan storage
+        judul: form.judul.trim(),
+        gambar_url: getYoutubeThumbnail(form.video_url),
         video_url: form.video_url.trim(),
         tipe: 'video',
         urutan: Number(form.urutan) || 0
@@ -62,7 +86,7 @@ export default function AdminGaleriList() {
         return
       }
       payload = {
-        judul: form.judul,
+        judul: form.judul.trim(),
         gambar_url: form.gambar_url,
         video_url: null,
         tipe: 'foto',
@@ -71,27 +95,62 @@ export default function AdminGaleriList() {
     }
 
     setSaving(true)
-    const { error: saveError } = await supabase.from('galeri').insert(payload)
-    setSaving(false)
-    if (saveError) {
-      setError(saveError.message)
+    try {
+      const { error: saveError } = await supabase.from('galeri').insert(payload)
+      if (saveError) {
+        setError(saveError.message)
+        return
+      }
+      setForm({ judul: '', gambar_url: '', urutan: 0, video_url: '' })
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      setMessage(tab === 'video' ? 'Video berhasil ditambahkan ke Galeri.' : 'Foto berhasil ditambahkan ke Galeri.')
+      load()
+    } catch (err) {
+      setError(err?.message || 'Gagal menyimpan item galeri.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  function startEdit(item) {
+    setEditingId(item.id)
+    setEditDraft({ judul: item.judul || '', urutan: item.urutan ?? 0 })
+  }
+
+  async function handleSaveEdit(id) {
+    const { error: updateError } = await supabase
+      .from('galeri')
+      .update({
+        judul: editDraft.judul.trim(),
+        urutan: Number(editDraft.urutan) || 0
+      })
+      .eq('id', id)
+
+    if (updateError) {
+      setMessage(`Gagal memperbarui: ${updateError.message}`)
       return
     }
-    setForm({ judul: '', gambar_url: '', urutan: 0, video_url: '' })
-    setMessage(tab === 'video' ? 'Video berhasil ditambahkan ke Galeri.' : 'Foto berhasil ditambahkan ke Galeri.')
+    setEditingId(null)
+    setMessage('Item galeri berhasil diperbarui.')
     load()
   }
 
   async function handleDelete(item) {
     const yakin = window.confirm(`Hapus "${item.judul || 'item ini'}"? Tindakan ini tidak bisa dibatalkan.`)
     if (!yakin) return
-    const { error } = await supabase.from('galeri').delete().eq('id', item.id)
-    if (error) {
-      setMessage(`Gagal menghapus: ${error.message}`)
-    } else {
-      setMessage('Berhasil dihapus.')
-      load()
+    const { error: delError } = await supabase.from('galeri').delete().eq('id', item.id)
+    if (delError) {
+      setMessage(`Gagal menghapus: ${delError.message}`)
+      return
     }
+    if (item.tipe !== 'video') {
+      const storagePath = extractStoragePath(item.gambar_url, 'galeri-images')
+      if (storagePath) {
+        await supabase.storage.from('galeri-images').remove([storagePath]).catch(() => {})
+      }
+    }
+    setMessage('Berhasil dihapus.')
+    load()
   }
 
   const previewThumb = tab === 'video' ? getYoutubeThumbnail(form.video_url) : form.gambar_url
@@ -100,14 +159,13 @@ export default function AdminGaleriList() {
     <div className="max-w-4xl">
       <div className="mb-8">
         <h1 className="font-display text-3xl font-semibold">Kelola Galeri</h1>
-        <p className="text-ink/60 mt-1">Foto & video dokumentasi yang tampil di halaman "Galeri".</p>
+        <p className="text-ink/60 mt-1">Foto &amp; video dokumentasi yang tampil di halaman "Galeri".</p>
       </div>
 
       {/* Form tambah cepat */}
       <div className="bg-white rounded-2xl p-6 md:p-8 border border-ink/5 mb-8">
         <h2 className="font-display text-lg font-semibold mb-5">Tambah Item Baru</h2>
 
-        {/* Tab pilih Foto / Video */}
         <div className="inline-flex bg-mist rounded-full p-1 mb-6">
           <button
             type="button"
@@ -128,14 +186,15 @@ export default function AdminGaleriList() {
         <form onSubmit={handleAdd} className="space-y-5">
           {tab === 'foto' ? (
             <div>
-              <label className="block text-sm font-medium mb-2">Unggah Foto</label>
-              <input type="file" accept="image/*" onChange={handleFile} className="block text-sm" />
+              <label htmlFor="galeri-foto" className="block text-sm font-medium mb-2">Unggah Foto</label>
+              <input ref={fileInputRef} id="galeri-foto" type="file" accept="image/*" onChange={handleFile} className="block text-sm" />
               {uploading && <p className="text-sm text-ink/50 mt-2">Mengunggah foto…</p>}
             </div>
           ) : (
             <div>
-              <label className="block text-sm font-medium mb-2">Link Video YouTube</label>
+              <label htmlFor="galeri-video" className="block text-sm font-medium mb-2">Link Video YouTube</label>
               <input
+                id="galeri-video"
                 value={form.video_url}
                 onChange={(e) => setForm((f) => ({ ...f, video_url: e.target.value }))}
                 className="w-full border border-ink/20 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent/40"
@@ -148,22 +207,27 @@ export default function AdminGaleriList() {
           )}
 
           {previewThumb && (
-            <img src={previewThumb} alt="" className="h-32 rounded-xl object-cover" />
+            <img src={previewThumb} alt="Pratinjau item galeri" className="h-32 rounded-xl object-cover" />
           )}
 
           <div className="grid grid-cols-[1fr_120px] gap-4">
             <div>
-              <label className="block text-sm font-medium mb-2">Judul Singkat (opsional)</label>
+              <label htmlFor="galeri-judul" className="block text-sm font-medium mb-2">Judul Singkat (opsional)</label>
               <input
-                value={form.judul} onChange={(e) => setForm((f) => ({ ...f, judul: e.target.value }))}
+                id="galeri-judul"
+                value={form.judul}
+                onChange={(e) => setForm((f) => ({ ...f, judul: e.target.value }))}
                 className="w-full border border-ink/20 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent/40"
                 placeholder={tab === 'video' ? 'Contoh: Video Profil Pantai Moris' : 'Contoh: Sunset di Muara'}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-2">Urutan</label>
+              <label htmlFor="galeri-urutan" className="block text-sm font-medium mb-2">Urutan</label>
               <input
-                type="number" value={form.urutan} onChange={(e) => setForm((f) => ({ ...f, urutan: e.target.value }))}
+                id="galeri-urutan"
+                type="number"
+                value={form.urutan}
+                onChange={(e) => setForm((f) => ({ ...f, urutan: e.target.value }))}
                 className="w-full border border-ink/20 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-accent/40"
               />
             </div>
@@ -172,7 +236,8 @@ export default function AdminGaleriList() {
           {error && <div className="bg-red-50 text-red-600 text-sm rounded-lg px-4 py-3">{error}</div>}
 
           <button
-            type="submit" disabled={saving || uploading}
+            type="submit"
+            disabled={saving || uploading}
             className="bg-accent hover:bg-accent-dark transition-colors text-white font-medium rounded-xl px-6 py-3.5 text-base disabled:opacity-60"
           >
             {saving ? 'Menyimpan…' : tab === 'video' ? '+ Tambah Video' : '+ Tambah Foto'}
@@ -190,26 +255,76 @@ export default function AdminGaleriList() {
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        {items?.map((item) => (
-          <div key={item.id} className="bg-white rounded-2xl overflow-hidden border border-ink/5">
-            <div className="relative">
-              <img src={item.gambar_url} alt={item.judul} className="w-full h-32 object-cover" />
-              {item.tipe === 'video' && (
-                <span className="absolute top-2 left-2 text-[10px] font-semibold bg-black/60 text-white px-2 py-0.5 rounded">▶ VIDEO</span>
-              )}
+        {items?.map((item) => {
+          const isEditing = editingId === item.id
+          return (
+            <div key={item.id} className="bg-white rounded-2xl overflow-hidden border border-ink/5 flex flex-col">
+              <div className="relative">
+                <img src={item.gambar_url} alt={item.judul} loading="lazy" decoding="async" className="w-full h-32 object-cover" />
+                {item.tipe === 'video' && (
+                  <span className="absolute top-2 left-2 text-[10px] font-semibold bg-black/60 text-white px-2 py-0.5 rounded">▶ VIDEO</span>
+                )}
+              </div>
+              <div className="p-3 flex-1 flex flex-col">
+                {isEditing ? (
+                  <div className="space-y-2">
+                    <input
+                      aria-label="Judul galeri"
+                      value={editDraft.judul}
+                      onChange={(e) => setEditDraft((d) => ({ ...d, judul: e.target.value }))}
+                      className="w-full border border-ink/20 rounded-lg px-2.5 py-1.5 text-xs"
+                      placeholder="Judul singkat"
+                    />
+                    <input
+                      aria-label="Urutan galeri"
+                      type="number"
+                      value={editDraft.urutan}
+                      onChange={(e) => setEditDraft((d) => ({ ...d, urutan: e.target.value }))}
+                      className="w-full border border-ink/20 rounded-lg px-2.5 py-1.5 text-xs"
+                    />
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSaveEdit(item.id)}
+                        className="flex-1 text-xs font-medium bg-accent text-white rounded-lg py-1.5"
+                      >
+                        Simpan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="flex-1 text-xs font-medium border border-ink/15 rounded-lg py-1.5"
+                      >
+                        Batal
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-sm font-medium truncate">{item.judul || <span className="text-ink/40 italic">Tanpa judul</span>}</div>
+                    <div className="text-xs text-ink/40 mb-3">Urutan #{item.urutan}</div>
+                    <div className="mt-auto flex gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(item)}
+                        className="flex-1 text-xs font-medium border border-ink/15 rounded-lg py-2 hover:border-accent hover:text-accent transition-colors"
+                      >
+                        Ubah
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        className="flex-1 text-xs font-medium border border-red-200 text-red-600 rounded-lg py-2 hover:bg-red-50 transition-colors"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
-            <div className="p-3">
-              <div className="text-sm font-medium truncate">{item.judul || <span className="text-ink/40 italic">Tanpa judul</span>}</div>
-              <div className="text-xs text-ink/40 mb-3">Urutan #{item.urutan}</div>
-              <button
-                onClick={() => handleDelete(item)}
-                className="w-full text-xs font-medium border border-red-200 text-red-600 rounded-lg py-2 hover:bg-red-50 transition-colors"
-              >
-                Hapus
-              </button>
-            </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
