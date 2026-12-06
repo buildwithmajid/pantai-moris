@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import WaveDivider from './WaveDivider'
 import { IconWaves } from './Icons'
+import { getDeviceTier } from '../lib/deviceTier'
 
 const FRAMES = [
   { src: '/images/pantaimoris.jpg', label: 'Muara Kali Kuto', tag: 'Muara' },
@@ -36,30 +37,46 @@ export default function CoastalFilmstrip() {
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    let inView = true
+    const tier = getDeviceTier()
+    const minFrameMs = tier.isMobile ? 25 : 14
+    let inView = false
+    let isTabVisible = !document.hidden
     let lastTime = performance.now()
+    let lastPaint = 0
     let rafId = null
+    let stageWidth = stageRef.current?.clientWidth || 1000
+    const wasHidden = new Array(FRAMES.length).fill(false)
 
     const applyTransforms = (timeSec) => {
       const n = FRAMES.length
       const step = (Math.PI * 2) / n
-      const stageWidth = stageRef.current?.clientWidth || 1000
       const radiusX = Math.max(250, Math.min(stageWidth * 0.44, 520))
 
       for (let i = 0; i < n; i++) {
         const el = cardRefs.current[i]
         if (!el) continue
 
-        // sudut mengecil saat rotation naik -> sin(angle) bergerak ke kiri lalu memutar ke belakang
         const angle = wrapAngle(i * step - rotationRef.current)
         const front = Math.cos(angle)
+        const hiddenNow = front < -0.52
+
+        if (hiddenNow) {
+          if (!wasHidden[i]) {
+            el.style.opacity = '0'
+            el.style.pointerEvents = 'none'
+            wasHidden[i] = true
+          }
+          continue
+        }
+        wasHidden[i] = false
+
         const x = radiusX * Math.sin(angle)
         const bob = Math.sin(angle * 2 + timeSec * 1.15) * 6
         const y = (1 - front) * 14 + bob
         const z = front * 150
         const rotateY = -Math.sin(angle) * 44
         const scale = 0.62 + ((front + 1) * 0.5) * 0.42
-        const opacity = front < -0.52 ? 0 : Math.max(0.2, Math.min(1, (front + 0.65) * 1.15))
+        const opacity = Math.max(0.2, Math.min(1, (front + 0.65) * 1.15))
 
         el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`
         el.style.opacity = opacity.toFixed(3)
@@ -70,31 +87,59 @@ export default function CoastalFilmstrip() {
 
     applyTransforms(0)
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        inView = entry.isIntersecting
-      },
-      { rootMargin: '140px 0px' }
-    )
-    if (sectionRef.current) observer.observe(sectionRef.current)
+    const updateWidth = () => {
+      stageWidth = stageRef.current?.clientWidth || window.innerWidth
+    }
+    const resizeObs = new ResizeObserver(updateWidth)
+    if (stageRef.current) resizeObs.observe(stageRef.current)
 
     const tick = (now) => {
+      if (!inView || !isTabVisible) {
+        rafId = null
+        return
+      }
       const dt = Math.min((now - lastTime) / 1000, 0.05)
       lastTime = now
 
-      if (inView) {
-        const target = paused ? 0 : speedTargetRef.current
-        speedCurrentRef.current += (target - speedCurrentRef.current) * 0.08
-        rotationRef.current += dt * speedCurrentRef.current
+      const target = paused ? 0 : speedTargetRef.current
+      speedCurrentRef.current += (target - speedCurrentRef.current) * 0.08
+      rotationRef.current += dt * speedCurrentRef.current
+
+      if (!lastPaint || now - lastPaint >= minFrameMs - 2) {
+        lastPaint = now
         applyTransforms(now * 0.001)
       }
       rafId = requestAnimationFrame(tick)
     }
 
-    rafId = requestAnimationFrame(tick)
+    const startIfReady = () => {
+      if (inView && isTabVisible && rafId === null) {
+        lastTime = performance.now()
+        lastPaint = 0
+        rafId = requestAnimationFrame(tick)
+      }
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting
+        startIfReady()
+      },
+      { rootMargin: '40px 0px' }
+    )
+    if (sectionRef.current) observer.observe(sectionRef.current)
+
+    const onVis = () => {
+      isTabVisible = !document.hidden
+      startIfReady()
+    }
+    document.addEventListener('visibilitychange', onVis)
+
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId)
       observer.disconnect()
+      resizeObs.disconnect()
+      document.removeEventListener('visibilitychange', onVis)
     }
   }, [paused])
 
@@ -119,7 +164,7 @@ export default function CoastalFilmstrip() {
       {/* Tekstur kaustik air laut halus + cahaya pendar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.14] mix-blend-screen"
+        className="pointer-events-none absolute inset-0 opacity-[0.14] md:mix-blend-screen"
         style={{
           backgroundImage: 'url(/images/ocean-caustics.webp)',
           backgroundSize: 'cover',

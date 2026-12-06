@@ -1,7 +1,7 @@
-const COLORS = {
-  accent: 'bg-accent/20',
-  navy: 'bg-navy/15',
-  teal: 'bg-sky-400/20'
+const GRADIENTS = {
+  accent: 'radial-gradient(circle, rgba(227,111,44,0.18) 0%, transparent 70%)',
+  navy: 'radial-gradient(circle, rgba(16,27,49,0.14) 0%, transparent 70%)',
+  teal: 'radial-gradient(circle, rgba(56,189,248,0.20) 0%, transparent 70%)'
 }
 
 const POSITIONS = {
@@ -16,11 +16,14 @@ export default function BlobDecor({ variant = 'accent', position = 'top-right', 
     <div
       aria-hidden="true"
       className={
-        'absolute rounded-full blur-3xl pointer-events-none ' +
-        (COLORS[variant] || COLORS.accent) + ' ' +
+        'absolute rounded-full pointer-events-none ' +
         (POSITIONS[position] || POSITIONS['top-right'])
       }
-      style={{ width: size, height: size }}
+      style={{
+        width: size,
+        height: size,
+        background: GRADIENTS[variant] || GRADIENTS.accent
+      }}
     />
   )
 }

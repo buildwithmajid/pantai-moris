@@ -83,7 +83,7 @@ export default function ActivityStage3D({ items }) {
                 pointerEvents: visible ? 'auto' : 'none'
               }}
               className={
-                'absolute w-[275px] sm:w-[320px] h-[340px] sm:h-[380px] text-left rounded-[26px] p-1.5 bg-white/15 backdrop-blur-sm border border-white/30 shadow-[0_28px_60px_-15px_rgba(4,28,44,0.65)] focus-visible:ring-2 focus-visible:ring-white ' +
+                'absolute w-[275px] sm:w-[320px] h-[340px] sm:h-[380px] text-left rounded-[26px] p-1.5 bg-[#0a3656]/60 sm:bg-white/20 border border-white/30 shadow-[0_24px_48px_-16px_rgba(4,28,44,0.65)] focus-visible:ring-2 focus-visible:ring-white ' +
                 (abs > 0 ? 'hidden sm:block' : '')
               }
             >
@@ -102,7 +102,7 @@ export default function ActivityStage3D({ items }) {
                 <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-black/15" />
 
                 <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-                  <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-sm text-white/90 border border-white/15 tabular-nums">
+                  <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-navy/75 text-white/95 border border-white/15 tabular-nums">
                     {String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
                   </span>
                   {isActive && (
@@ -135,12 +135,12 @@ export default function ActivityStage3D({ items }) {
             type="button"
             onClick={() => goTo(active - 1)}
             aria-label="Aktivitas sebelumnya"
-            className="w-10 h-10 rounded-full bg-navy/45 hover:bg-navy/70 backdrop-blur-md border border-white/25 text-white flex items-center justify-center text-lg transition-colors"
+            className="w-10 h-10 rounded-full bg-[#07263f]/80 hover:bg-navy border border-white/25 text-white flex items-center justify-center text-lg transition-colors"
           >
             ‹
           </button>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-navy/35 backdrop-blur-md border border-white/15">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-[#07263f]/75 border border-white/15">
             {items.map((item, i) => (
               <button
                 key={item.judul}
@@ -160,13 +160,13 @@ export default function ActivityStage3D({ items }) {
             type="button"
             onClick={() => goTo(active + 1)}
             aria-label="Aktivitas berikutnya"
-            className="w-10 h-10 rounded-full bg-navy/45 hover:bg-navy/70 backdrop-blur-md border border-white/25 text-white flex items-center justify-center text-lg transition-colors"
+            className="w-10 h-10 rounded-full bg-[#07263f]/80 hover:bg-navy border border-white/25 text-white flex items-center justify-center text-lg transition-colors"
           >
             ›
           </button>
         </div>
 
-        <p className="text-xs text-white/90 bg-navy/40 backdrop-blur-md border border-white/15 px-3.5 py-1.5 rounded-full">
+        <p className="text-xs text-white/95 bg-[#07263f]/75 border border-white/15 px-3.5 py-1.5 rounded-full">
           Geser atau klik kartu · <span className="font-semibold">{current?.judul}</span>
         </p>
       </div>

@@ -1,10 +1,18 @@
 /**
- * Deteksi kemampuan perangkat secara ringan untuk menjaga animasi 3D tetap 60fps
- * di HP kelas menengah/bawah maupun laptop hemat daya.
+ * Deteksi kemampuan perangkat ringan untuk menjaga animasi 3D tetap mulus
+ * di HP kelas menengah/bawah (seperti GPU Adreno kelas 610) maupun laptop.
  */
 export function getDeviceTier() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-    return { lowEnd: false, reducedMotion: false }
+    return {
+      lowEnd: false,
+      isMobile: false,
+      reducedMotion: false,
+      maxDpr: 1.75,
+      oceanSegments: 192,
+      targetFps: 60,
+      transitionScale: 1.1
+    }
   }
 
   const reducedMotion = Boolean(
@@ -13,15 +21,18 @@ export function getDeviceTier() {
   const saveData = Boolean(navigator.connection?.saveData)
   const cores = navigator.hardwareConcurrency || 4
   const memory = navigator.deviceMemory || 4
-  const isMobileViewport = window.innerWidth < 768
-
-  const lowEnd = saveData || cores <= 4 || memory <= 4 || isMobileViewport
+  const isCoarsePointer = Boolean(window.matchMedia?.('(pointer: coarse)').matches)
+  const isMobile = window.innerWidth < 768 || isCoarsePointer
+  const lowEnd = saveData || cores <= 4 || memory <= 4 || isMobile
 
   return {
     lowEnd,
+    isMobile,
     reducedMotion,
-    maxDpr: lowEnd ? 1.35 : 2,
-    oceanSegments: lowEnd ? 128 : 224
+    maxDpr: isMobile ? 0.85 : lowEnd ? 1.0 : 1.75,
+    oceanSegments: isMobile ? 48 : lowEnd ? 72 : 192,
+    targetFps: isMobile ? 36 : lowEnd ? 40 : 60,
+    transitionScale: isMobile ? 0.5 : lowEnd ? 0.65 : 1.15
   }
 }
 

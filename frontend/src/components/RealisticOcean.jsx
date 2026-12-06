@@ -81,8 +81,10 @@ const OCEAN_VERTEX = /* glsl */ `
     p += gerstnerWave(vec4(0.85, 0.52, 0.19, 26.0), gridPoint, atten, tangent, binormal);
     p += gerstnerWave(vec4(0.32, 0.94, 0.14, 15.5), gridPoint, atten, tangent, binormal);
     p += gerstnerWave(vec4(-0.55, 0.83, 0.11, 10.2), gridPoint, atten, tangent, binormal);
+#ifndef LOW_END_GPU
     p += gerstnerWave(vec4(0.75, -0.45, 0.08, 6.4), gridPoint, atten, tangent, binormal);
     p += gerstnerWave(vec4(-0.22, 0.97, 0.06, 4.1), gridPoint, atten, tangent, binormal);
+#endif
 
     vec3 normal = normalize(cross(binormal, tangent));
     vec4 worldPos = modelMatrix * vec4(p, 1.0);
@@ -133,7 +135,11 @@ const OCEAN_FRAGMENT = /* glsl */ `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+#ifdef LOW_END_GPU
+    for (int i = 0; i < 2; i++) {
+#else
     for (int i = 0; i < 4; i++) {
+#endif
       v += a * noise2D(p);
       p = rot * p * 2.05;
       a *= 0.5;
@@ -162,10 +168,14 @@ const OCEAN_FRAGMENT = /* glsl */ `
     float r2 = fbm(uv * 0.85 - vec2(uTime * 0.19, -uTime * 0.27));
     float rippleH = (r1 - 0.5) * 0.22 + (r2 - 0.5) * 0.14;
 
+#ifdef LOW_END_GPU
+    vec3 microN = normalize(vec3((r1 - 0.5) * 0.75, 1.0, (r2 - 0.5) * 0.75));
+#else
     float eps = 0.28;
     float rx = fbm((uv + vec2(eps, 0.0)) * 0.42 + vec2(uTime * 0.24, uTime * 0.16)) - r1;
     float rz = fbm((uv + vec2(0.0, eps)) * 0.42 + vec2(uTime * 0.24, uTime * 0.16)) - r1;
     vec3 microN = normalize(vec3(-rx * 1.45, 1.0, -rz * 1.45));
+#endif
     vec3 N = normalize(vNormal + vec3(microN.x, 0.0, microN.z) * 0.45 * detailFade);
 
     // 1. Gradasi warna laut biru toska siang hari (dalam -> tengah -> puncak dangkal cerah)
@@ -245,7 +255,7 @@ export default function RealisticOcean({ className = '' }) {
       camera.lookAt(0, 1.5, -24)
 
       renderer = new THREE.WebGLRenderer({
-        antialias: !tier.lowEnd || window.devicePixelRatio < 2,
+        antialias: !tier.lowEnd,
         powerPreference: tier.lowEnd ? 'default' : 'high-performance',
         alpha: false
       })
@@ -264,8 +274,9 @@ export default function RealisticOcean({ className = '' }) {
       const skyMid = new THREE.Color('#2794c4')
       const skyHorizon = new THREE.Color('#8ee0ee')
       const sunColor = new THREE.Color('#fff5dc')
+      const shaderPrefix = tier.lowEnd ? '#define LOW_END_GPU 1\n' : ''
 
-      skyGeo = new THREE.SphereGeometry(280, 24, 16)
+      skyGeo = new THREE.SphereGeometry(280, 20, 14)
       skyMat = new THREE.ShaderMaterial({
         vertexShader: SKY_VERTEX,
         fragmentShader: SKY_FRAGMENT,
@@ -287,8 +298,8 @@ export default function RealisticOcean({ className = '' }) {
       oceanGeo.translate(0, 0, -68)
 
       oceanMat = new THREE.ShaderMaterial({
-        vertexShader: OCEAN_VERTEX,
-        fragmentShader: OCEAN_FRAGMENT,
+        vertexShader: shaderPrefix + OCEAN_VERTEX,
+        fragmentShader: shaderPrefix + OCEAN_FRAGMENT,
         uniforms: {
           uTime: { value: 0 },
           uSunDir: { value: sunDir },
@@ -325,10 +336,16 @@ export default function RealisticOcean({ className = '' }) {
       if (tier.reducedMotion) {
         renderFrame(1.8)
       } else {
-        const tick = () => {
+        const minFrameMs = 1000 / (tier.targetFps || 60)
+        let lastRenderTime = 0
+
+        const tick = (now) => {
           if (disposed) return
           if (isVisible && isTabVisible) {
-            renderFrame(clock.getElapsedTime())
+            if (!lastRenderTime || now - lastRenderTime >= minFrameMs - 2) {
+              lastRenderTime = now
+              renderFrame(clock.getElapsedTime())
+            }
             rafId = requestAnimationFrame(tick)
           } else {
             rafId = null
@@ -339,6 +356,7 @@ export default function RealisticOcean({ className = '' }) {
         const resumeLoop = () => {
           if (!disposed && isVisible && isTabVisible && rafId === null) {
             clock.getDelta()
+            lastRenderTime = 0
             rafId = requestAnimationFrame(tick)
           }
         }
@@ -348,7 +366,7 @@ export default function RealisticOcean({ className = '' }) {
             isVisible = entry.isIntersecting
             if (isVisible) resumeLoop()
           },
-          { rootMargin: '120px 0px' }
+          { rootMargin: '40px 0px' }
         )
         observer.observe(container)
 
@@ -365,7 +383,9 @@ export default function RealisticOcean({ className = '' }) {
           targetPointer.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2
           targetPointer.y = (0.5 - (e.clientY - rect.top) / rect.height) * 2
         }
-        window.addEventListener('pointermove', onPointerMove, { passive: true })
+        if (!tier.isMobile) {
+          window.addEventListener('pointermove', onPointerMove, { passive: true })
+        }
 
         const onResize = () => {
           if (!container || !renderer || !camera) return

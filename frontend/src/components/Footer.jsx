@@ -35,14 +35,16 @@ export default function Footer() {
         />
       </div>
 
-      {/* Cahaya horizon halus di latar belakang */}
+      {/* Cahaya horizon halus di latar belakang tanpa raster blur berat */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-cyan-500/10 blur-3xl"
+        className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.14) 0%, transparent 70%)' }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 -left-32 w-[420px] h-[420px] rounded-full bg-accent/10 blur-3xl"
+        className="pointer-events-none absolute bottom-0 -left-32 w-[420px] h-[420px] rounded-full"
+        style={{ background: 'radial-gradient(circle, rgba(227,111,44,0.12) 0%, transparent 70%)' }}
       />
 
       <div className="relative max-w-6xl mx-auto px-6 py-16 grid gap-10 md:grid-cols-[1.3fr_0.8fr_0.9fr_1.05fr]">

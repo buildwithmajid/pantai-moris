@@ -29,7 +29,7 @@ export default function FadeIn({ children, className = '', delay = 0, as: Tag = 
       ref={ref}
       style={visible ? undefined : { transitionDelay: `${delay}ms` }}
       className={
-        'transition-all duration-700 ease-out motion-reduce:transition-none ' +
+        'transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ' +
         (visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8') +
         ' ' + className
       }

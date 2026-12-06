@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { getDeviceTier } from '../lib/deviceTier'
 import { oceanAudio } from '../lib/oceanAudio'
 
-const DURATION_MS = 1650
+const DURATION_MS = 1550
 
 const VERT_SRC = `
   attribute vec2 aPos;
@@ -13,18 +14,13 @@ const VERT_SRC = `
   }
 `
 
-// Shader WebGL simulasi video ombak cair real-time (swash datang, kaustik berputar, buih seluler, dan surut alami)
+// Shader WebGL simulasi video ombak cair real-time (dioptimalkan untuk 60fps desktop & mobile)
 const FRAG_SRC = `
-  precision highp float;
+  precision mediump float;
   varying vec2 vUv;
   uniform float uProgress;
   uniform float uTime;
   uniform vec2 uResolution;
-
-  vec2 hash22(vec2 p) {
-    p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-    return fract(sin(p) * 43758.5453123);
-  }
 
   float hash12(vec2 p) {
     vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -45,31 +41,27 @@ const FRAG_SRC = `
 
   float fbm(vec2 p) {
     float v = 0.0;
-    float amp = 0.5;
+    float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
-      v += amp * vnoise(p);
+#ifdef LOW_END_GPU
+    for (int i = 0; i < 2; i++) {
+#else
+    for (int i = 0; i < 3; i++) {
+#endif
+      v += a * vnoise(p);
       p = rot * p * 2.04 + vec2(4.7, 1.9);
-      amp *= 0.5;
+      a *= 0.5;
     }
     return v;
   }
 
-  float cellular(vec2 p) {
-    vec2 n = floor(p);
-    vec2 f = fract(p);
-    float md = 4.0;
-    for (int j = -1; j <= 1; j++) {
-      for (int i = -1; i <= 1; i++) {
-        vec2 g = vec2(float(i), float(j));
-        vec2 o = hash22(n + g);
-        o = 0.5 + 0.44 * sin(uTime * 2.4 + 6.2831 * o);
-        vec2 r = g + o - f;
-        float d = dot(r, r);
-        md = min(md, d);
-      }
-    }
-    return sqrt(md);
+  // Jaring kaustik kontinu berbasis ridge-noise (halus tanpa garis sel kotak & super ringan di GPU mobile)
+  float causticRidge(vec2 p) {
+    vec2 p1 = p + vec2(uTime * 0.48, -uTime * 0.58);
+    vec2 p2 = mat2(0.75, 0.66, -0.66, 0.75) * p * 1.38 + vec2(-uTime * 0.52, uTime * 0.36);
+    float r1 = 1.0 - abs(vnoise(p1) * 2.0 - 1.0);
+    float r2 = 1.0 - abs(vnoise(p2) * 2.0 - 1.0);
+    return clamp(r1 * r2 * 1.25, 0.0, 1.0);
   }
 
   void main() {
@@ -77,16 +69,13 @@ const FRAG_SRC = `
     vec2 uv = vUv;
     vec2 pCoord = vec2(uv.x * aspect, uv.y);
 
-    // Kurva fisik gelombang asimetris: terjangan cepat ke atas, memuncak penuh, lalu surut gravitasi
     float p = clamp(uProgress, 0.0, 1.0);
     float isRetreat = smoothstep(0.45, 0.58, p);
 
     float surge = pow(smoothstep(0.0, 0.47, p), 0.78);
     float retreat = pow(smoothstep(0.47, 1.0, p), 1.32);
-
     float baseHeight = mix(-0.18 + surge * 1.46, 1.28 - retreat * 1.52, isRetreat);
 
-    // Garis gelombang cair multi-fase + domain warp FBM (tidak kaku horizontal)
     float travel = uTime * 2.3;
     float swell1 = 0.068 * sin(uv.x * 4.4 + travel * 0.85 + p * 3.0);
     float swell2 = 0.036 * sin(uv.x * 9.8 - travel * 1.35 + 1.2);
@@ -98,15 +87,13 @@ const FRAG_SRC = `
     float frontY = baseHeight + swell1 + swell2 + swell3 + orgWarp;
     float dist = frontY - uv.y;
 
-    // 1. Jaring buih surut (backwash lace) bertitik gelembung halus tertinggal saat ombak turun
-    float microBubble = vnoise(pCoord * 58.0 - vec2(uTime * 0.6, uTime * 2.2));
+    float microBubble = vnoise(pCoord * 52.0 - vec2(uTime * 0.6, uTime * 2.0));
     float residualWeb = 0.0;
-    if (isRetreat > 0.04 && dist <= 0.0 && dist > -0.28) {
-      float fadeWake = smoothstep(-0.28, -0.005, dist) * isRetreat * (1.0 - smoothstep(0.84, 0.99, p));
-      vec2 backFlow = vec2(pCoord.x * 9.5 + sin(pCoord.y * 5.0) * 0.4, pCoord.y * 8.0 + uTime * 1.6);
-      float cellNet = cellular(backFlow);
-      float fineLace = smoothstep(0.36, 0.72, cellNet) * (0.45 + 0.55 * microBubble) * fbm(backFlow * 1.3);
-      residualWeb = clamp(fineLace * fadeWake * 1.15, 0.0, 1.0);
+    if (isRetreat > 0.04 && dist <= 0.0 && dist > -0.26) {
+      float fadeWake = smoothstep(-0.26, -0.005, dist) * isRetreat * (1.0 - smoothstep(0.84, 0.99, p));
+      vec2 backFlow = vec2(pCoord.x * 8.5, pCoord.y * 7.5 + uTime * 1.5);
+      float cellNet = causticRidge(backFlow);
+      residualWeb = clamp(smoothstep(0.28, 0.72, cellNet) * (0.45 + 0.55 * microBubble) * fadeWake, 0.0, 1.0);
     }
 
     if (dist < -0.025 && residualWeb < 0.01) {
@@ -114,18 +101,14 @@ const FRAG_SRC = `
       return;
     }
 
-    // 2. Aliran air laut di balik gelombang + caustics sinar matahari
     float flowSign = mix(-1.0, 1.0, isRetreat);
     vec2 flowUv = vec2(
-      pCoord.x * 4.2 + sin(uv.y * 5.0 + uTime) * 0.16,
-      pCoord.y * 4.5 + flowSign * uTime * 2.0
+      pCoord.x * 4.0 + sin(uv.y * 5.0 + uTime) * 0.14,
+      pCoord.y * 4.2 + flowSign * uTime * 2.0
     );
     float waterNoise = fbm(flowUv);
-    float microRipple = fbm(flowUv * 3.4 + vec2(waterNoise * 0.9, -uTime * 1.6));
-
-    float c1 = cellular(flowUv * 2.8 + vec2(microRipple * 0.6));
-    float c2 = cellular(flowUv * 4.6 - vec2(uTime * 0.8, microRipple * 0.5));
-    float caustics = pow(clamp(c1 * 0.58 + c2 * 0.56, 0.0, 1.0), 3.2) * 0.78;
+    float c1 = causticRidge(flowUv * 2.4 + vec2(waterNoise * 0.75));
+    float caustics = pow(clamp(c1, 0.0, 1.0), 2.3) * 0.76;
 
     vec3 shallowCol = vec3(0.22, 0.88, 0.91);
     vec3 midCol = vec3(0.04, 0.52, 0.68);
@@ -136,27 +119,23 @@ const FRAG_SRC = `
     oceanCol = mix(oceanCol, deepCol, smoothstep(0.35, 1.0, depthBand));
     oceanCol += vec3(0.45, 0.96, 1.0) * caustics * (1.0 - depthBand * 0.55);
 
-    // 3. Bibir buih utama berbutir tajam (crisp seafoam droplets) tanpa pinggir garis gelap
-    vec2 foamUv = vec2(pCoord.x * 13.0, pCoord.y * 11.5 + flowSign * uTime * 2.6);
-    float foamCells = cellular(foamUv);
-    float foamTurb = fbm(foamUv * 0.9 + vec2(0.0, -uTime * 1.6));
+    vec2 foamUv = vec2(pCoord.x * 11.5, pCoord.y * 10.0 + flowSign * uTime * 2.4);
+    float foamCells = causticRidge(foamUv);
+    float foamTurb = fbm(foamUv * 0.85 + vec2(0.0, -uTime * 1.5));
     float sparkFoam = (0.55 + 0.45 * microBubble) * foamCells;
 
     float crestBand = smoothstep(0.15, 0.0, max(dist, 0.0)) * smoothstep(-0.022, 0.008, dist);
-    float lipFoam = crestBand * smoothstep(0.14, 0.62, sparkFoam * 0.65 + foamTurb * 0.55 + crestBand * 0.42);
+    float lipFoam = crestBand * smoothstep(0.14, 0.60, sparkFoam * 0.65 + foamTurb * 0.55 + crestBand * 0.42);
 
     float innerWave = 0.048 * sin(uv.x * 6.0 - uTime * 2.8) + (waterNoise - 0.5) * 0.08;
     float secondaryCrest = smoothstep(0.055, 0.0, abs((dist - 0.26) - innerWave));
-    float secondaryFoam = secondaryCrest * smoothstep(0.32, 0.72, foamTurb * 0.75 + sparkFoam * 0.45) * 0.82;
+    float secondaryFoam = secondaryCrest * smoothstep(0.30, 0.68, foamTurb * 0.75 + sparkFoam * 0.45) * 0.82;
 
-    float surfaceLace = smoothstep(0.56, 0.82, sparkFoam * foamTurb + 0.12) * 0.52 * smoothstep(0.0, 0.09, dist);
-
+    float surfaceLace = smoothstep(0.55, 0.82, sparkFoam * foamTurb + 0.12) * 0.48 * smoothstep(0.0, 0.09, dist);
     float totalFoam = clamp(max(lipFoam * 1.2, max(secondaryFoam, surfaceLace)), 0.0, 1.0);
     vec3 foamColor = mix(vec3(0.88, 0.98, 1.0), vec3(1.0, 1.0, 1.0), foamTurb);
 
     vec3 waterFinal = mix(oceanCol, foamColor, totalFoam);
-
-    // Alpha tepian air murni berbasis buih cyan-putih lembut (hilangkan garis gelap di pinggir bibir)
     float leadingFoamAlpha = smoothstep(-0.024, 0.012, dist) * mix(0.55, 1.0, totalFoam);
     float waterSolidAlpha = smoothstep(-0.004, 0.028, dist);
     float finalAlpha = max(max(leadingFoamAlpha, waterSolidAlpha), residualWeb);
@@ -184,17 +163,18 @@ function compileShader(gl, type, source) {
   return shader
 }
 
-function initOverlayRenderer(canvas) {
+function initOverlayRenderer(canvas, lowEnd) {
   const gl = canvas.getContext('webgl', {
     alpha: true,
     premultipliedAlpha: true,
     antialias: false,
-    powerPreference: 'high-performance'
+    powerPreference: lowEnd ? 'default' : 'high-performance'
   })
 
   if (gl) {
+    const prefix = lowEnd ? '#define LOW_END_GPU 1\n' : ''
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC)
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC)
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, prefix + FRAG_SRC)
     const program = vs && fs ? gl.createProgram() : null
 
     if (program) {
@@ -267,7 +247,7 @@ function drawCanvasFallback(ctx, width, height, p, tSec) {
 }
 
 /**
- * Transisi ombak cair real-time menyerupai rekaman debur ombak (WebGL GLSL + buih seluler + audio).
+ * Transisi ombak cair real-time (WebGL GLSL 2x2 cellular + resolusi adaptif di mobile).
  */
 export default function WaveTransitionOverlay() {
   const location = useLocation()
@@ -282,7 +262,8 @@ export default function WaveTransitionOverlay() {
 
     const warmUp = () => {
       if (cancelled || glStateRef.current || !canvasRef.current) return
-      glStateRef.current = initOverlayRenderer(canvasRef.current)
+      const tier = getDeviceTier()
+      glStateRef.current = initOverlayRenderer(canvasRef.current, tier.lowEnd)
     }
 
     let idleId
@@ -314,41 +295,48 @@ export default function WaveTransitionOverlay() {
     const canvas = canvasRef.current
     if (!canvas) return
 
+    const tier = getDeviceTier()
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     if (!glStateRef.current) {
-      glStateRef.current = initOverlayRenderer(canvas)
+      glStateRef.current = initOverlayRenderer(canvas, tier.lowEnd)
     }
 
     setActive(true)
     oceanAudio.playWaveWash()
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.75)
-    const w = Math.max(1, Math.round(window.innerWidth * dpr))
-    const h = Math.max(1, Math.round(window.innerHeight * dpr))
+    const scale = tier.transitionScale || 1
+    const w = Math.max(1, Math.round(window.innerWidth * scale))
+    const h = Math.max(1, Math.round(window.innerHeight * scale))
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w
       canvas.height = h
     }
 
     const startTime = performance.now()
+    const minFrameMs = tier.isMobile ? 20 : 14
+    let lastDraw = 0
 
     const tick = (now) => {
       const elapsed = Math.max(0, now - startTime)
       const progress = Math.min(1, elapsed / DURATION_MS)
-      const st = glStateRef.current
 
-      if (st?.gl) {
-        const { gl, program, uProgress, uTime, uResolution } = st
-        gl.viewport(0, 0, canvas.width, canvas.height)
-        gl.clearColor(0, 0, 0, 0)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-        gl.useProgram(program)
-        gl.uniform1f(uProgress, progress)
-        gl.uniform1f(uTime, elapsed * 0.001)
-        gl.uniform2f(uResolution, canvas.width, canvas.height)
-        gl.drawArrays(gl.TRIANGLES, 0, 6)
-      } else if (st?.fallback2d) {
-        drawCanvasFallback(st.fallback2d, canvas.width, canvas.height, progress, elapsed * 0.001)
+      if (!lastDraw || now - lastDraw >= minFrameMs - 2 || progress >= 1) {
+        lastDraw = now
+        const st = glStateRef.current
+
+        if (st?.gl) {
+          const { gl, program, uProgress, uTime, uResolution } = st
+          gl.viewport(0, 0, canvas.width, canvas.height)
+          gl.clearColor(0, 0, 0, 0)
+          gl.clear(gl.COLOR_BUFFER_BIT)
+          gl.useProgram(program)
+          gl.uniform1f(uProgress, progress)
+          gl.uniform1f(uTime, elapsed * 0.001)
+          gl.uniform2f(uResolution, canvas.width, canvas.height)
+          gl.drawArrays(gl.TRIANGLES, 0, 6)
+        } else if (st?.fallback2d) {
+          drawCanvasFallback(st.fallback2d, canvas.width, canvas.height, progress, elapsed * 0.001)
+        }
       }
 
       if (progress < 1) {

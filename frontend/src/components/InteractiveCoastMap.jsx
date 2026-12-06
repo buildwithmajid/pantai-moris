@@ -117,7 +117,7 @@ export default function InteractiveCoastMap() {
           />
 
           {/* Kompas & Petunjuk */}
-          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2 bg-navy/70 backdrop-blur-md text-white text-[10px] sm:text-xs px-3 py-1.5 rounded-full border border-white/20 shadow">
+          <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex items-center gap-2 bg-navy/85 md:bg-navy/70 md:backdrop-blur-md text-white text-[10px] sm:text-xs px-3 py-1.5 rounded-full border border-white/20 shadow">
             <span className="font-semibold text-cyan-200">Utara ↑</span>
             <span className="text-white/40">·</span>
             <span>Klik pin spot</span>
@@ -132,14 +132,14 @@ export default function InteractiveCoastMap() {
 
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-4 text-[10px] font-semibold tracking-[0.18em] text-white/90 bg-navy/45 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15"
+            className="pointer-events-none absolute bottom-3 left-4 text-[10px] font-semibold tracking-[0.18em] text-white/90 bg-navy/75 md:bg-navy/45 md:backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15"
           >
             PANTAI MORIS · BARAT MUARA
           </span>
 
           <span
             aria-hidden="true"
-            className="pointer-events-none hidden sm:inline-block absolute bottom-3 right-4 text-[10px] font-semibold tracking-[0.18em] text-white/90 bg-navy/45 backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15"
+            className="pointer-events-none hidden sm:inline-block absolute bottom-3 right-4 text-[10px] font-semibold tracking-[0.18em] text-white/90 bg-navy/75 md:bg-navy/45 md:backdrop-blur-sm px-2.5 py-0.5 rounded-full border border-white/15"
           >
             SUNGAI KALI KUTO
           </span>
@@ -199,7 +199,7 @@ export default function InteractiveCoastMap() {
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/15 to-transparent" />
-            <span className="absolute top-4 left-4 text-[11px] font-semibold uppercase tracking-wider bg-white/90 backdrop-blur-sm text-ink px-3 py-1 rounded-full">
+            <span className="absolute top-4 left-4 text-[11px] font-semibold uppercase tracking-wider bg-white/95 md:backdrop-blur-sm text-ink px-3 py-1 rounded-full">
               {activeSpot.kategori}
             </span>
             <div className="absolute bottom-4 left-5 right-5 text-white">

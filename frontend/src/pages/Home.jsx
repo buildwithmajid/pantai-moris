@@ -163,7 +163,7 @@ export default function Home() {
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 w-full text-white text-center my-auto py-8">
           <RevealText delay={80}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#071f36]/65 border border-cyan-300/35 backdrop-blur-md px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200 shadow-lg mb-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#071f36]/85 md:bg-[#071f36]/65 border border-cyan-300/35 md:backdrop-blur-md px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200 shadow-lg mb-5">
               <IconPin className="w-3.5 h-3.5 text-accent" />
               Eksplorasi Desa Gempolsewu · Rowosari, Kendal
             </span>
@@ -201,13 +201,13 @@ export default function Home() {
               </Link>
               <a
                 href="#peta-kawasan"
-                className="bg-[#08243f]/65 hover:bg-[#0b3154]/80 backdrop-blur-md border border-cyan-200/35 transition-all text-white text-sm font-medium px-6 py-3 rounded-full"
+                className="bg-[#08243f]/85 md:bg-[#08243f]/65 hover:bg-[#0b3154]/85 md:backdrop-blur-md border border-cyan-200/35 transition-all text-white text-sm font-medium px-6 py-3 rounded-full"
               >
                 Peta Spot Pesisir
               </a>
               <Link
                 to="/galeri"
-                className="bg-white/12 hover:bg-white/22 backdrop-blur-md border border-white/25 transition-all text-white/95 text-sm font-medium px-5 py-3 rounded-full"
+                className="bg-[#071f36]/75 md:bg-white/12 hover:bg-white/22 md:backdrop-blur-md border border-white/25 transition-all text-white/95 text-sm font-medium px-5 py-3 rounded-full"
               >
                 Galeri Wisata
               </Link>
@@ -228,7 +228,7 @@ export default function Home() {
               <Link
                 key={spot.label}
                 to="/pesona"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#071f36]/75 hover:bg-accent border border-cyan-300/25 hover:border-accent backdrop-blur-md pl-1.5 pr-3.5 py-1 text-xs text-white/90 transition-colors shadow-md"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#071f36]/88 md:bg-[#071f36]/75 hover:bg-accent border border-cyan-300/25 hover:border-accent md:backdrop-blur-md pl-1.5 pr-3.5 py-1 text-xs text-white/90 transition-colors shadow-md"
               >
                 <img
                   src={spot.img}
@@ -349,7 +349,7 @@ export default function Home() {
               </div>
               <Link
                 to="/pesona/sejarah-geologi"
-                className="self-start md:self-auto bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full transition-colors whitespace-nowrap"
+                className="self-start md:self-auto bg-[#072a45]/85 md:bg-white/15 hover:bg-white/25 md:backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full transition-colors whitespace-nowrap"
               >
                 Jelajahi Sejarah Geologi →
               </Link>
@@ -483,7 +483,7 @@ export default function Home() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider bg-accent text-white px-3 py-1 rounded-full">
                         {leadKabar.kategori}
                       </span>
-                      <span className="text-[11px] font-medium bg-black/40 backdrop-blur-sm text-white/90 px-3 py-1 rounded-full">
+                      <span className="text-[11px] font-medium bg-black/65 md:bg-black/40 md:backdrop-blur-sm text-white/90 px-3 py-1 rounded-full">
                         {formatTanggalID(leadKabar.tanggal)}
                       </span>
                     </div>

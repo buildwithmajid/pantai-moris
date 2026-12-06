@@ -115,8 +115,8 @@ export default function Navbar() {
       className={
         'fixed top-0 inset-x-0 z-50 transition-all duration-300 ' +
         (transparent
-          ? 'bg-gradient-to-b from-[#041425]/55 to-transparent'
-          : 'bg-gradient-to-r from-[#f2fafd]/[0.97] via-white/[0.96] to-[#fef8f2]/[0.97] backdrop-blur-xl border-b border-cyan-500/15 shadow-[0_10px_32px_-16px_rgba(12,84,130,0.3)]')
+          ? 'bg-gradient-to-b from-[#041425]/65 to-transparent'
+          : 'bg-gradient-to-r from-[#f3fafd]/[0.98] via-white/[0.98] to-[#fef8f2]/[0.98] md:from-[#f2fafd]/[0.94] md:via-white/[0.94] md:to-[#fef8f2]/[0.94] md:backdrop-blur-md border-b border-cyan-500/15 shadow-[0_10px_32px_-16px_rgba(12,84,130,0.3)]')
       }
     >
       <div
@@ -248,7 +248,7 @@ export default function Navbar() {
         id="mobile-nav-menu"
         aria-hidden={!open}
         className={
-          'md:hidden overflow-hidden transition-all duration-300 ease-in-out bg-gradient-to-b from-[#f0f9fc]/95 to-white/95 backdrop-blur-xl border-t border-cyan-500/15 ' +
+          'md:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-in-out bg-[#f4fafd] border-t border-cyan-500/15 ' +
           (open ? 'max-h-[420px] visible opacity-100' : 'max-h-0 invisible opacity-0 pointer-events-none')
         }
       >

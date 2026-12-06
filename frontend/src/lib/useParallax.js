@@ -5,6 +5,9 @@ export function useParallax(ref, speed = 0.25) {
     const el = ref.current
     if (!el) return
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (navigator.connection?.saveData) return
+    // Nonaktifkan parallax di perangkat layar sempit / sentuh agar scroll di atas video/foto tetap 60fps
+    if (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches) return
 
     let ticking = false
     function onScroll() {
