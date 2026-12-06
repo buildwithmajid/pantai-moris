@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export function useParallax(ref, speed = 0.3) {
+export function useParallax(ref, speed = 0.25) {
   useEffect(() => {
     const el = ref.current
     if (!el) return
@@ -11,7 +11,7 @@ export function useParallax(ref, speed = 0.3) {
       if (ticking) return
       ticking = true
       requestAnimationFrame(() => {
-        el.style.transform = `translateY(${window.scrollY * speed}px)`
+        el.style.transform = `translate3d(0, ${(window.scrollY * speed).toFixed(1)}px, 0)`
         ticking = false
       })
     }

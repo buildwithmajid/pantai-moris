@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom'
+import WaveDivider from './WaveDivider'
+import { IconArrowUp, IconChevron, IconClock, IconPhone, IconPin } from './Icons'
 
 const NAV = [
   { to: '/', label: 'Beranda' },
   { to: '/profil', label: 'Profil' },
   { to: '/pesona', label: 'Pesona' },
+  { to: '/pesona/sejarah-geologi', label: 'Sejarah Geologi' },
   { to: '/galeri', label: 'Galeri' },
   { to: '/kabar', label: 'Kabar' }
 ]
@@ -16,109 +19,95 @@ const INSTITUSI = [
   { nama: 'KKN Tematik Tim 133', logo: '/images/logo-kkn-133.png' }
 ]
 
-const SOSMED = [
-  { nama: 'Instagram', href: 'https://www.instagram.com/pokdarwis.tawanglaut/', label: 'IG' },
- 
-]
-
-function IconPin() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  )
-}
-function IconPhone() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
-    </svg>
-  )
-}
-function IconClock() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 6v6l4 2" />
-    </svg>
-  )
-}
-function IconChevron() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m9 18 6-6-6-6" />
-    </svg>
-  )
-}
-function IconArrowUp() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 19V5M5 12l7-7 7 7" />
-    </svg>
-  )
-}
-
 export default function Footer() {
   function scrollTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
-    <footer className="bg-white border-t border-ink/10 text-ink/70">
-      <div className="max-w-6xl mx-auto px-6 py-14 grid gap-10 md:grid-cols-[1.3fr_0.8fr_0.9fr_1fr]">
+    <footer className="relative bg-[#0B1E33] text-white/80 overflow-hidden">
+      {/* Gelombang pesisir pembuka footer laut malam */}
+      <div className="bg-sand">
+        <WaveDivider
+          color="#0B1E33"
+          layerColor="rgba(25, 188, 196, 0.22)"
+          backColor="rgba(11, 30, 51, 0.14)"
+        />
+      </div>
+
+      {/* Cahaya horizon halus di latar belakang */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-0 w-[520px] h-[520px] rounded-full bg-cyan-500/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 -left-32 w-[420px] h-[420px] rounded-full bg-accent/10 blur-3xl"
+      />
+
+      <div className="relative max-w-6xl mx-auto px-6 py-16 grid gap-10 md:grid-cols-[1.3fr_0.8fr_0.9fr_1.05fr]">
         <div>
-          <div className="flex items-center gap-3 mb-3">
-            <div className="w-11 h-11 rounded-lg bg-navy flex items-center justify-center shrink-0">
-              <span className="text-white font-display font-bold text-sm">PM</span>
-            </div>
+          <div className="flex items-center gap-3.5 mb-4">
+            <img
+              src="/images/logo-pantai-moris.png"
+              alt="Logo Resmi Pantai Moris"
+              width="54"
+              height="54"
+              className="w-14 h-14 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)] shrink-0"
+            />
             <div>
-              <div className="font-display font-semibold text-ink leading-tight">Pantai Moris</div>
-              <div className="text-xs text-ink/50">Kec. Rowosari, Kab. Kendal, Jawa Tengah</div>
+              <div className="font-display text-xl font-semibold text-white leading-tight">Pantai Moris</div>
+              <div className="text-xs text-cyan-200/80">Pokdarwis Tawang Laut · Kendal</div>
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-sm mt-4">
-            <span className="mt-0.5 text-accent shrink-0"><IconPin /></span>
+          <div className="flex items-start gap-2.5 text-sm text-white/75 mt-4 leading-relaxed">
+            <span className="mt-1 text-accent shrink-0"><IconPin /></span>
             <span>Desa Gempolsewu, Kecamatan Rowosari, Kabupaten Kendal, Jawa Tengah 51354</span>
           </div>
 
           <div className="flex items-center gap-3 mt-5">
-            {SOSMED.map((s) => (
-              <a
-                key={s.nama}
-                href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.nama}
-                className="w-9 h-9 rounded-full border border-ink/15 flex items-center justify-center text-xs font-semibold hover:border-accent hover:text-accent transition-colors"
-              >
-                {s.label}
-              </a>
-            ))}
+            <a
+              href="https://www.instagram.com/pokdarwis.tawanglaut/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-accent border border-white/15 text-xs font-medium text-white transition-colors"
+            >
+              <span>Instagram @pokdarwis.tawanglaut</span>
+              <span aria-hidden="true">↗</span>
+            </a>
           </div>
 
-          <div className="border-t border-ink/10 mt-6 pt-5">
-            <p className="text-xs text-ink/50 leading-relaxed">
-             Website ini dihasilkan dari Program Desa Binaan Kemendiktisaintek, 
-              Universitas Diponegoro dan Universitas Wahid Hasyim.
+          <div className="border-t border-white/10 mt-6 pt-5">
+            <p className="text-xs text-white/60 leading-relaxed">
+              Dihasilkan melalui Program Desa Binaan Kemendiktisaintek, Universitas Diponegoro, dan Universitas Wahid Hasyim.
             </p>
-            <div className="flex items-center gap-3 mt-4">
+            <div className="flex items-center gap-2.5 mt-4 flex-wrap">
               {INSTITUSI.map((it) => (
-                <img key={it.nama} src={it.logo} alt={it.nama} title={it.nama} loading="lazy" decoding="async" width="36" height="36" className="w-9 h-9 rounded-full object-contain border border-ink/10 p-1" />
+                <img
+                  key={it.nama}
+                  src={it.logo}
+                  alt={it.nama}
+                  title={it.nama}
+                  loading="lazy"
+                  decoding="async"
+                  width="36"
+                  height="36"
+                  className="w-9 h-9 rounded-full bg-white/95 object-contain p-1 shadow-sm"
+                />
               ))}
             </div>
           </div>
         </div>
 
         <div>
-          <div className="text-xs font-bold uppercase tracking-wide text-ink mb-1">Navigasi Halaman</div>
-          <div className="w-8 h-0.5 bg-accent mb-4" />
+          <div className="text-xs font-bold uppercase tracking-wider text-white mb-1.5">Navigasi</div>
+          <div className="w-8 h-0.5 bg-accent mb-5" />
           <ul className="space-y-3 text-sm">
             {NAV.map((n) => (
               <li key={n.to}>
-                <Link to={n.to} className="flex items-center gap-1.5 font-medium text-ink/80 hover:text-accent transition-colors">
-                  <IconChevron />
+                <Link to={n.to} className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors">
+                  <span className="text-accent"><IconChevron /></span>
                   {n.label}
                 </Link>
               </li>
@@ -127,20 +116,20 @@ export default function Footer() {
         </div>
 
         <div>
-          <div className="text-xs font-bold uppercase tracking-wide text-ink mb-1">Hubungi Kami</div>
-          <div className="w-8 h-0.5 bg-accent mb-4" />
+          <div className="text-xs font-bold uppercase tracking-wider text-white mb-1.5">Hubungi Kami</div>
+          <div className="w-8 h-0.5 bg-accent mb-5" />
           <ul className="space-y-4 text-sm">
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconPhone /></span>
               <div>
-                <a href="tel:+6283109465252" className="block font-medium text-ink hover:text-accent transition-colors">
+                <a href="tel:+6283109465252" className="block font-medium text-white hover:text-accent transition-colors tabular-nums">
                   0831-0946-5252
                 </a>
                 <a
                   href="https://wa.me/6283109465252?text=Halo%20Pokdarwis%20Tawang%20Laut%2C%20saya%20ingin%20bertanya%20tentang%20Pantai%20Moris."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block text-xs font-medium text-accent hover:underline mt-0.5"
+                  className="inline-block text-xs font-medium text-cyan-200 hover:text-white hover:underline mt-1"
                 >
                   Chat via WhatsApp ↗
                 </a>
@@ -149,41 +138,50 @@ export default function Footer() {
             <li className="flex items-start gap-2.5">
               <span className="text-accent mt-0.5"><IconClock /></span>
               <div>
-                <div className="font-semibold text-ink">Jam Operasional:</div>
-                <div>Setiap hari, 06.00 – 18.00 WIB</div>
+                <div className="font-semibold text-white">Jam Operasional:</div>
+                <div className="text-white/75">Setiap hari, 06.00 – 18.00 WIB</div>
               </div>
             </li>
           </ul>
         </div>
 
         <div>
-          <div className="text-xs font-bold uppercase tracking-wide text-ink mb-1">Peta Lokasi</div>
-          <div className="w-8 h-0.5 bg-accent mb-4" />
-          <div className="relative rounded-xl overflow-hidden border border-ink/10 h-[150px]">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2214.035672256454!2d110.03635739190675!3d-6.906375948740219!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7047ee53d0d275%3A0xe7714372b5130ee1!2sPantai%20Tawang!5e0!3m2!1sid!2sid!4v1786437489397!5m2!1sid!2sid"
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              title="Lokasi Pantai Moris"
-            />
-            <a href="https://maps.app.goo.gl/b2gNvre7mH7ndpAb7" target="_blank" rel="noopener noreferrer" className="absolute top-2 left-2 bg-white text-ink text-xs font-medium px-2.5 py-1.5 rounded-md shadow flex items-center gap-1 hover:text-accent transition-colors">
-              Maps ↗
-            </a>
+          <div className="text-xs font-bold uppercase tracking-wider text-white mb-1.5">Peta Lokasi</div>
+          <div className="w-8 h-0.5 bg-accent mb-5" />
+          <div className="rounded-2xl p-1 bg-white/10 border border-white/15">
+            <div className="relative rounded-xl overflow-hidden h-[155px] bg-navy">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2214.035672256454!2d110.03635739190675!3d-6.906375948740219!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7047ee53d0d275%3A0xe7714372b5130ee1!2sPantai%20Tawang!5e0!3m2!1sid!2sid!4v1786437489397!5m2!1sid!2sid"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="Lokasi Pantai Moris"
+              />
+              <a
+                href="https://maps.app.goo.gl/b2gNvre7mH7ndpAb7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="absolute top-2.5 left-2.5 bg-white/95 text-ink text-xs font-semibold px-3 py-1.5 rounded-full shadow flex items-center gap-1 hover:bg-accent hover:text-white transition-colors"
+              >
+                Maps ↗
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-ink/10 bg-mist">
-        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center gap-3 justify-between text-xs text-ink/50">
+      <div className="relative border-t border-white/10 bg-black/20">
+        <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center gap-3 justify-between text-xs text-white/60">
           <span>© {new Date().getFullYear()} Pokdarwis Tawang Laut. Semua hak dilindungi.</span>
-          <div className="flex items-center gap-6">
-            <button type="button" onClick={scrollTop} className="flex items-center gap-1 font-medium text-ink/70 hover:text-accent transition-colors">
-              Ke atas <IconArrowUp />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={scrollTop}
+            className="inline-flex items-center gap-1.5 font-medium text-white/85 hover:text-cyan-200 transition-colors"
+          >
+            Ke atas <IconArrowUp />
+          </button>
         </div>
       </div>
     </footer>

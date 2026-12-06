@@ -1,5 +1,11 @@
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SectionEyebrow from '../components/SectionEyebrow'
+import PageHero from '../components/PageHero'
+import FadeIn from '../components/FadeIn'
+import TiltCard from '../components/TiltCard'
+import Lightbox from '../components/Lightbox'
+import { IconLayers, IconZoomIn } from '../components/Icons'
 import { usePageMeta } from '../lib/usePageMeta'
 
 const FASE = [
@@ -54,63 +60,190 @@ export default function SejarahGeologi() {
       'Empat fase geologi terbentuknya kawasan pesisir Desa Gempolsewu dan Pantai Moris dari Miosen Awal hingga kondisi modern.'
   })
 
+  const [activeFase, setActiveFase] = useState(1)
+  const [zoomIdx, setZoomIdx] = useState(null)
+
+  const mapPhotos = useMemo(
+    () => FASE.map((f) => ({
+      url: f.gambar,
+      judul: `Fase 0${f.nomor}: ${f.judul} (${f.sub})`,
+      tipe: 'foto'
+    })),
+    []
+  )
+
+  function jumpToFase(nomor) {
+    setActiveFase(nomor)
+    const el = document.getElementById(`fase-${nomor}`)
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <div>
-      <section className="max-w-3xl mx-auto px-6 pt-16 pb-8">
-        <Link to="/pesona" className="text-accent text-sm font-medium">← Kembali ke Pesona</Link>
-        <div className="mt-6">
-          <SectionEyebrow>Geowisata &amp; Peta SIG</SectionEyebrow>
-          <h1 className="font-display text-4xl font-semibold leading-tight">
-            Sejarah Geologi Kawasan Gempolsewu
-          </h1>
-          <p className="text-ink/60 mt-4 leading-relaxed">
-            Sebelum menjadi pesisir yang kita kenal sekarang, kawasan Gempolsewu melewati
-            perjalanan geologi selama jutaan tahun — dari dasar laut purba, letusan gunung
-            api, hingga naik-turunnya muka laut yang membentuk garis pantai hari ini. Berikut
-            empat fase utamanya.
-          </p>
+    <div className="overflow-x-clip">
+      <PageHero
+        eyebrow="Geowisata & Peta SIG"
+        title="Sejarah Geologi Kawasan Gempolsewu"
+        subtitle="Sebelum menjadi pesisir yang kita kenal sekarang, kawasan Gempolsewu melewati perjalanan geologi selama jutaan tahun — dari dasar laut purba, letusan gunung api, hingga naik-turunnya muka laut yang membentuk garis pantai hari ini."
+        image="/images/geologi-fase-2.jpg"
+      />
+
+      <section className="max-w-6xl mx-auto px-6 pt-10 pb-24">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to="/pesona"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-navy bg-white hover:bg-mist border border-ink/10 px-4 py-2 rounded-full shadow-sm transition-colors"
+          >
+            ← Kembali ke Pesona
+          </Link>
+
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/55">
+            <IconLayers className="w-4 h-4 text-[#0c5482]" />
+            4 Fase Kronologi Pembentukan Pesisir
+          </span>
+        </div>
+
+        {/* Navigasi cepat fase untuk layar kecil */}
+        <div className="lg:hidden flex gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+          {FASE.map((f) => (
+            <button
+              key={f.nomor}
+              type="button"
+              onClick={() => jumpToFase(f.nomor)}
+              className={
+                'px-3.5 py-2 rounded-full text-xs font-medium whitespace-nowrap border transition-colors ' +
+                (activeFase === f.nomor
+                  ? 'bg-navy text-white border-navy'
+                  : 'bg-white text-ink/70 border-ink/10')
+              }
+            >
+              0{f.nomor} · {f.sub}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-12 gap-10 items-start">
+          {/* Sidebar Linimasa Interaktif (Desktop) */}
+          <aside className="hidden lg:block lg:col-span-4 lg:sticky lg:top-24">
+            <div className="rounded-[24px] p-1.5 bg-white ring-1 ring-ink/10 shadow-[0_18px_40px_-22px_rgba(16,27,49,0.2)]">
+              <div className="rounded-[18px] bg-gradient-to-b from-[#0B2239] to-[#113554] text-white p-6">
+                <SectionEyebrow>Kronologi Geologi</SectionEyebrow>
+                <p className="text-xs text-white/65 mb-5 leading-relaxed">
+                  Pilih fase untuk langsung menuju penjelasan dan peta SIG.
+                </p>
+                <div className="space-y-2.5">
+                  {FASE.map((f) => {
+                    const isActive = activeFase === f.nomor
+                    return (
+                      <button
+                        key={f.nomor}
+                        type="button"
+                        onClick={() => jumpToFase(f.nomor)}
+                        className={
+                          'w-full text-left rounded-xl p-3.5 transition-all flex items-start gap-3 border ' +
+                          (isActive
+                            ? 'bg-white/15 border-[#5de2e6]/50 text-white'
+                            : 'bg-white/[0.04] hover:bg-white/10 border-white/10 text-white/75')
+                        }
+                      >
+                        <span className="font-display text-lg font-semibold text-[#5de2e6] leading-none mt-0.5">
+                          0{f.nomor}
+                        </span>
+                        <div>
+                          <div className="text-xs font-semibold leading-snug">{f.judul}</div>
+                          <div className="text-[11px] text-white/55 mt-0.5">{f.sub}</div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Konten 4 Fase Geologi */}
+          <div className="lg:col-span-8 space-y-12">
+            {FASE.map((fase, idx) => (
+              <FadeIn key={fase.nomor}>
+                <article
+                  id={`fase-${fase.nomor}`}
+                  className="scroll-mt-24 rounded-[26px] p-2 bg-white ring-1 ring-ink/10 shadow-[0_20px_50px_-24px_rgba(16,27,49,0.2)]"
+                >
+                  <div className="rounded-[20px] bg-sand/70 p-5 md:p-7">
+                    <TiltCard maxTilt={4} className="relative rounded-2xl overflow-hidden border border-ink/10 bg-navy mb-7 group">
+                      <img
+                        src={fase.gambar}
+                        alt={fase.judul}
+                        loading={fase.nomor === 1 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        width="1000"
+                        height="540"
+                        className="w-full h-auto block"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setZoomIdx(idx)}
+                        className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 text-xs font-medium bg-navy/85 hover:bg-navy text-white px-3.5 py-2 rounded-full border border-white/20 shadow-md transition-colors"
+                      >
+                        <IconZoomIn className="w-3.5 h-3.5" />
+                        Perbesar Peta SIG
+                      </button>
+                    </TiltCard>
+
+                    <div className="flex flex-wrap items-baseline justify-between gap-3 mb-5">
+                      <div className="flex items-baseline gap-3.5">
+                        <span className="font-display text-3xl md:text-4xl text-accent font-semibold">
+                          {String(fase.nomor).padStart(2, '0')}
+                        </span>
+                        <h2 className="font-display text-2xl md:text-3xl font-semibold text-ink">
+                          {fase.judul}
+                        </h2>
+                      </div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider bg-[#0c5482]/10 text-[#0c5482] px-3 py-1 rounded-full">
+                        {fase.sub}
+                      </span>
+                    </div>
+
+                    <div className="space-y-4">
+                      {fase.paragraf.map((p, i) => (
+                        <p key={i} className="text-ink/75 text-[15.5px] leading-[1.8]">
+                          {p}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              </FadeIn>
+            ))}
+
+            <FadeIn>
+              <div className="rounded-2xl bg-gradient-to-r from-[#0B2239] to-[#123d5f] text-white p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.2em] text-[#5de2e6] font-semibold mb-1.5">
+                    Referensi Kajian
+                  </div>
+                  <p className="text-white/80 text-sm">
+                    Sumber: kajian stratigrafi &amp; geomorfologi kawasan Gempolsewu.
+                  </p>
+                </div>
+                <Link
+                  to="/pesona"
+                  className="bg-accent hover:bg-accent-dark transition-colors text-white text-sm font-medium px-6 py-3 rounded-full whitespace-nowrap shrink-0 text-center"
+                >
+                  Jelajahi Pesona Lainnya
+                </Link>
+              </div>
+            </FadeIn>
+          </div>
         </div>
       </section>
 
-      {FASE.map((fase) => (
-        <section key={fase.nomor} className="max-w-3xl mx-auto px-6 py-10 border-t border-ink/10">
-          <img
-            src={fase.gambar}
-            alt={fase.judul}
-            loading={fase.nomor === 1 ? 'eager' : 'lazy'}
-            decoding="async"
-            width="1000"
-            height="540"
-            className="w-full h-auto rounded-2xl border border-ink/10 mb-8"
-          />
-          <div className="flex items-baseline gap-3 mb-4">
-            <span className="font-display text-3xl text-accent/40 font-semibold">
-              {String(fase.nomor).padStart(2, '0')}
-            </span>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">{fase.judul}</h2>
-              <div className="text-xs text-ink/40 uppercase tracking-wide mt-1">{fase.sub}</div>
-            </div>
-          </div>
-          <div className="space-y-4">
-            {fase.paragraf.map((p, i) => (
-              <p key={i} className="text-ink/70 leading-relaxed">{p}</p>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      <section className="max-w-3xl mx-auto px-6 py-16 text-center">
-        <p className="text-ink/50 text-sm mb-4">
-          Sumber: kajian stratigrafi & geomorfologi kawasan Gempolsewu.
-        </p>
-        <Link
-          to="/pesona"
-          className="inline-block bg-accent hover:bg-accent-dark transition-colors text-white text-sm font-medium px-6 py-3 rounded-full"
-        >
-          Jelajahi Pesona Lainnya
-        </Link>
-      </section>
+      <Lightbox
+        photos={mapPhotos}
+        index={zoomIdx}
+        onClose={() => setZoomIdx(null)}
+        onPrev={() => setZoomIdx((i) => (i - 1 + mapPhotos.length) % mapPhotos.length)}
+        onNext={() => setZoomIdx((i) => (i + 1) % mapPhotos.length)}
+      />
     </div>
   )
 }

@@ -18,7 +18,7 @@ export default function ScrollProgress() {
   return (
     <div className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-transparent">
       <div
-        className="h-full bg-gradient-to-r from-accent via-amber-400 to-sky-400 transition-[width] duration-150 ease-out"
+        className="h-full bg-gradient-to-r from-[#0c5482] via-[#19bcc4] to-accent transition-[width] duration-150 ease-out"
         style={{ width: `${progress}%` }}
       />
     </div>
