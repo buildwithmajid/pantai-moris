@@ -28,8 +28,8 @@ export function getDeviceTier() {
     lowEnd,
     isMobile,
     reducedMotion,
-    maxDpr: isMobile ? 0.85 : lowEnd ? 1.0 : 1.75,
-    oceanSegments: isMobile ? 48 : lowEnd ? 72 : 192,
+    maxDpr: isMobile ? 0.85 : lowEnd ? 1.0 : 1.25,
+    oceanSegments: isMobile ? 44 : lowEnd ? 56 : 72,
     targetFps: isMobile ? 36 : lowEnd ? 40 : 60
   }
 }

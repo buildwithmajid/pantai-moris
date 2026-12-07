@@ -44,7 +44,7 @@ export default function PageHero({
             <SectionEyebrow>{eyebrow}</SectionEyebrow>
           </RevealText>
         )}
-        <RevealText delay={180} as="h1" className="font-display text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.06] max-w-3xl drop-shadow-sm">
+        <RevealText delay={180} as="h1" className="font-display text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.06] max-w-3xl [text-shadow:0_2px_10px_rgba(3,16,32,0.45)]">
           {title}
         </RevealText>
         {subtitle && (

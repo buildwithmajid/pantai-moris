@@ -115,25 +115,22 @@ export default function Navbar() {
       className={
         'fixed top-0 inset-x-0 z-50 transition-all duration-300 ' +
         (transparent
-          ? 'bg-gradient-to-b from-[#041425]/65 to-transparent'
-          : 'bg-gradient-to-r from-[#f3fafd]/[0.98] via-white/[0.98] to-[#fef8f2]/[0.98] md:from-[#f2fafd]/[0.94] md:via-white/[0.94] md:to-[#fef8f2]/[0.94] md:backdrop-blur-md border-b border-cyan-500/15 shadow-[0_10px_32px_-16px_rgba(12,84,130,0.3)]')
+          ? 'bg-gradient-to-b from-[#041425]/72 to-transparent'
+          : 'bg-gradient-to-r from-[#f3fafd]/[0.98] via-white/[0.98] to-[#fef8f2]/[0.98] border-b border-cyan-500/15 shadow-[0_10px_32px_-16px_rgba(12,84,130,0.28)]')
       }
     >
       <div
-        className={
-          'max-w-6xl mx-auto px-6 flex items-center justify-between gap-4 transition-all duration-300 ' +
-          (scrolled ? 'h-[60px]' : 'h-[70px]')
-        }
+        className="max-w-6xl mx-auto px-6 flex items-center justify-between gap-4 h-[64px]"
       >
         <NavLink to="/" className="group flex items-center gap-2.5 shrink-0" onClick={handleLinkClick}>
           <CoastalBrandCrest />
           <div className="leading-tight">
             {transparent ? (
-              <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] group-hover:brightness-110 transition-[filter] block">
+              <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.45)] group-hover:brightness-110 transition-[filter] block">
                 Pantai <span className="text-amber-300">Moris</span>
               </span>
             ) : (
-              <span className="font-display text-lg sm:text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient-move bg-gradient-to-r from-[#072a45] via-[#0d6280] to-[#c85a1e] group-hover:brightness-110 transition-[filter] block">
+              <span className="font-display text-lg sm:text-xl font-semibold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#072a45] via-[#0d6280] to-[#c85a1e] group-hover:brightness-110 transition-[filter] block">
                 Pantai Moris
               </span>
             )}
@@ -156,8 +153,8 @@ export default function Navbar() {
             className={
               'hidden md:flex items-center gap-0.5 text-sm relative rounded-full px-1.5 py-1 border transition-colors ' +
               (transparent
-                ? 'bg-[#071f36]/45 backdrop-blur-md border-cyan-200/25 text-white/85'
-                : 'bg-white/75 border-[#0c5482]/10 text-ink/70 shadow-inner')
+                ? 'bg-[#071f36]/75 border-cyan-200/25 text-white/85'
+                : 'bg-white/90 border-[#0c5482]/10 text-ink/70 shadow-inner')
             }
           >
             <span
@@ -195,7 +192,7 @@ export default function Navbar() {
             className={
               'hidden lg:inline-flex items-center gap-1.5 rounded-full text-xs font-semibold px-3.5 py-2 transition-all ' +
               (transparent
-                ? 'bg-white/15 hover:bg-accent text-white border border-white/25 hover:border-accent backdrop-blur-md'
+                ? 'bg-[#071f36]/70 hover:bg-accent text-white border border-white/25 hover:border-accent'
                 : 'bg-gradient-to-r from-[#0c5482] to-[#0e7490] hover:from-accent hover:to-accent-dark text-white shadow-sm')
             }
           >

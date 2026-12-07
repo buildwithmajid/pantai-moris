@@ -46,6 +46,8 @@ export default function CoastalFilmstrip() {
     let rafId = null
     let stageWidth = stageRef.current?.clientWidth || 1000
     const wasHidden = new Array(FRAMES.length).fill(false)
+    const lastZ = new Array(FRAMES.length).fill('')
+    const lastPtr = new Array(FRAMES.length).fill('')
 
     const applyTransforms = (timeSec) => {
       const n = FRAMES.length
@@ -63,7 +65,10 @@ export default function CoastalFilmstrip() {
         if (hiddenNow) {
           if (!wasHidden[i]) {
             el.style.opacity = '0'
-            el.style.pointerEvents = 'none'
+            if (lastPtr[i] !== 'none') {
+              el.style.pointerEvents = 'none'
+              lastPtr[i] = 'none'
+            }
             wasHidden[i] = true
           }
           continue
@@ -80,8 +85,16 @@ export default function CoastalFilmstrip() {
 
         el.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`
         el.style.opacity = opacity.toFixed(3)
-        el.style.zIndex = String(Math.round((front + 1) * 40))
-        el.style.pointerEvents = front > -0.25 ? 'auto' : 'none'
+        const zStr = String(Math.round((front + 1) * 40))
+        if (lastZ[i] !== zStr) {
+          el.style.zIndex = zStr
+          lastZ[i] = zStr
+        }
+        const ptrStr = front > -0.25 ? 'auto' : 'none'
+        if (lastPtr[i] !== ptrStr) {
+          el.style.pointerEvents = ptrStr
+          lastPtr[i] = ptrStr
+        }
       }
     }
 
@@ -164,7 +177,7 @@ export default function CoastalFilmstrip() {
       {/* Tekstur kaustik air laut halus + cahaya pendar */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.14] md:mix-blend-screen"
+        className="pointer-events-none absolute inset-0 opacity-[0.10]"
         style={{
           backgroundImage: 'url(/images/ocean-caustics.webp)',
           backgroundSize: 'cover',
@@ -222,44 +235,42 @@ export default function CoastalFilmstrip() {
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         className="relative z-10 h-[310px] sm:h-[340px] w-full overflow-hidden my-4"
-        style={{ perspective: '1250px', transformStyle: 'preserve-3d' }}
+        style={{ perspective: '1250px' }}
       >
         {FRAMES.map((frame, i) => (
           <Link
             key={frame.label}
             ref={(el) => (cardRefs.current[i] = el)}
             to="/galeri"
-            className="group absolute left-1/2 top-5 w-[250px] sm:w-[310px] h-[240px] sm:h-[268px] rounded-[24px] p-[2.5px] bg-gradient-to-br from-cyan-300/75 via-[#19bcc4]/45 to-amber-200/55 shadow-[0_26px_54px_-12px_rgba(2,14,28,0.85)] will-change-transform focus-visible:ring-2 focus-visible:ring-cyan-300"
+            className="group absolute left-1/2 top-5 w-[250px] sm:w-[310px] h-[240px] sm:h-[268px] rounded-[22px] border-2 border-cyan-300/60 bg-[#072139] shadow-[0_12px_22px_-8px_rgba(2,14,28,0.6)] overflow-hidden will-change-transform focus-visible:ring-2 focus-visible:ring-cyan-300"
           >
-            <div className="relative w-full h-full rounded-[21.5px] p-1.5 bg-gradient-to-b from-[#0d3b5c] to-[#061c33] overflow-hidden">
-              <div className="relative w-full h-full rounded-[16px] overflow-hidden bg-navy">
-                <img
-                  src={frame.src}
-                  alt={frame.label}
-                  loading="eager"
-                  decoding="async"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#051628]/90 via-[#051628]/15 to-transparent" />
-                {/* Garis kilau buih tipis di bibir atas bingkai */}
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-200/75 to-transparent" />
+            <img
+              src={frame.src}
+              alt={frame.label}
+              loading="eager"
+              decoding="async"
+              width="310"
+              height="268"
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#051628]/90 via-[#051628]/15 to-transparent" />
+            {/* Garis kilau buih tipis di bibir atas bingkai */}
+            <div className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-200/75 to-transparent" />
 
-                {/* Lencana atas bernuansa laut */}
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] bg-[#072139]/80 text-cyan-200 border border-cyan-300/30 px-2.5 py-1 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#5de2e6]" aria-hidden="true" />
-                  {frame.tag}
-                </span>
+            {/* Lencana atas bernuansa laut */}
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.16em] bg-[#072139]/85 text-cyan-200 border border-cyan-300/30 px-2.5 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5de2e6]" aria-hidden="true" />
+              {frame.tag}
+            </span>
 
-                {/* Keterangan bawah */}
-                <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-medium text-white drop-shadow-sm">
-                    {frame.label}
-                  </span>
-                  <span className="text-[11px] text-cyan-200/90 opacity-0 group-hover:opacity-100 transition-opacity">
-                    ↗
-                  </span>
-                </div>
-              </div>
+            {/* Keterangan bawah */}
+            <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+              <span className="text-xs sm:text-sm font-medium text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.65)]">
+                {frame.label}
+              </span>
+              <span className="text-[11px] text-cyan-200/90 opacity-0 group-hover:opacity-100 transition-opacity">
+                ↗
+              </span>
             </div>
           </Link>
         ))}

@@ -58,8 +58,7 @@ export default function TiltCard({ children, className = '', maxTilt = 7, glare 
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{
-        transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-        transformStyle: 'preserve-3d'
+        transition: 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)'
       }}
       className={className}
     >

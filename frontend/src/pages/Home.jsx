@@ -21,8 +21,9 @@ import ErrorBoundary from '../components/ErrorBoundary'
 import CoastalOrnament3D from '../components/CoastalOrnament3D'
 import { IconPin } from '../components/Icons'
 
-// Shader Laut 3D HD (Three.js GLSL) baru dimuat saat section Aktivitas mendekati viewport
-const RealisticOcean = lazy(() => import('../components/RealisticOcean'))
+// Shader Laut 3D HD (Three.js GLSL) dipra-muat saat idle agar tidak macet saat di-scroll
+const loadOceanModule = () => import('../components/RealisticOcean')
+const RealisticOcean = lazy(loadOceanModule)
 
 const AKTIVITAS = [
   {
@@ -127,10 +128,21 @@ export default function Home() {
           observer.disconnect()
         }
       },
-      { rootMargin: '280px' }
+      { rootMargin: '650px 0px' }
     )
     observer.observe(el)
-    return () => observer.disconnect()
+
+    // Pre-fetch bundle Three.js diam-diam saat idle setelah Hero ter-render
+    const idleCb =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(() => loadOceanModule(), { timeout: 2000 })
+        : setTimeout(() => loadOceanModule(), 1100)
+
+    return () => {
+      observer.disconnect()
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleCb)
+      else clearTimeout(idleCb)
+    }
   }, [loadOcean])
 
   return (
@@ -164,13 +176,13 @@ export default function Home() {
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 w-full text-white text-center my-auto py-8">
           <RevealText delay={80}>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#071f36]/85 md:bg-[#071f36]/65 border border-cyan-300/35 md:backdrop-blur-md px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200 shadow-lg mb-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#071f36]/84 border border-cyan-300/35 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan-200 shadow-lg mb-5">
               <IconPin className="w-3.5 h-3.5 text-accent" />
               Eksplorasi Desa Gempolsewu · Rowosari, Kendal
             </span>
           </RevealText>
 
-          <RevealText delay={200} as="h1" className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-semibold leading-[1.03] max-w-3xl mx-auto drop-shadow-[0_6px_28px_rgba(3,16,32,0.55)]">
+          <RevealText delay={200} as="h1" className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-semibold leading-[1.03] max-w-3xl mx-auto [text-shadow:0_6px_26px_rgba(3,16,32,0.55)]">
             Pantai Moris
           </RevealText>
 
@@ -186,7 +198,7 @@ export default function Home() {
           </RevealText>
 
           <RevealText delay={360}>
-            <p className="mt-4 max-w-xl mx-auto text-white/95 text-base md:text-lg leading-relaxed drop-shadow-sm">
+            <p className="mt-4 max-w-xl mx-auto text-white/95 text-base md:text-lg leading-relaxed [text-shadow:0_2px_10px_rgba(3,16,32,0.45)]">
               Ketenangan pesisir utara dan pesona muara Kali Kuto yang memikat hati.
               Sebuah pelarian tenang di Desa Gempolsewu, Kendal.
             </p>
@@ -202,13 +214,13 @@ export default function Home() {
               </Link>
               <a
                 href="#peta-kawasan"
-                className="bg-[#08243f]/85 md:bg-[#08243f]/65 hover:bg-[#0b3154]/85 md:backdrop-blur-md border border-cyan-200/35 transition-all text-white text-sm font-medium px-6 py-3 rounded-full"
+                className="bg-[#08243f]/84 hover:bg-[#0b3154]/92 border border-cyan-200/35 transition-all text-white text-sm font-medium px-6 py-3 rounded-full"
               >
                 Peta Spot Pesisir
               </a>
               <Link
                 to="/galeri"
-                className="bg-[#071f36]/75 md:bg-white/12 hover:bg-white/22 md:backdrop-blur-md border border-white/25 transition-all text-white/95 text-sm font-medium px-5 py-3 rounded-full"
+                className="bg-[#071f36]/78 hover:bg-[#0b2f52]/88 border border-white/25 transition-all text-white/95 text-sm font-medium px-5 py-3 rounded-full"
               >
                 Galeri Wisata
               </Link>
@@ -229,11 +241,14 @@ export default function Home() {
               <Link
                 key={spot.label}
                 to="/pesona"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#071f36]/88 md:bg-[#071f36]/75 hover:bg-accent border border-cyan-300/25 hover:border-accent md:backdrop-blur-md pl-1.5 pr-3.5 py-1 text-xs text-white/90 transition-colors shadow-md"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#071f36]/86 hover:bg-accent border border-cyan-300/25 hover:border-accent pl-1.5 pr-3.5 py-1 text-xs text-white/90 transition-colors shadow-md"
               >
                 <img
                   src={spot.img}
                   alt={spot.label}
+                  decoding="async"
+                  width="24"
+                  height="24"
                   className="w-6 h-6 rounded-full object-cover ring-1 ring-white/40"
                 />
                 <span className="font-medium whitespace-nowrap">{spot.label}</span>
@@ -352,7 +367,7 @@ export default function Home() {
                   <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-cyan-200 mb-2">
                     Jelajahi Pengalaman
                   </span>
-                  <h2 className="font-display text-3xl md:text-4xl font-semibold text-white drop-shadow-sm">
+                  <h2 className="font-display text-3xl md:text-4xl font-semibold text-white [text-shadow:0_2px_10px_rgba(3,16,32,0.4)]">
                     Aktivitas di Pantai Moris
                   </h2>
                   <p className="text-white/85 mt-2 max-w-lg text-sm md:text-base">
@@ -362,7 +377,7 @@ export default function Home() {
               </div>
               <Link
                 to="/pesona/sejarah-geologi"
-                className="self-start md:self-auto bg-[#072a45]/85 md:bg-white/15 hover:bg-white/25 md:backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full transition-colors whitespace-nowrap"
+                className="self-start md:self-auto bg-[#072a45]/85 hover:bg-[#0b3b60] border border-white/25 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full transition-colors whitespace-nowrap"
               >
                 Jelajahi Sejarah Geologi →
               </Link>
@@ -506,7 +521,7 @@ export default function Home() {
                       <span className="text-[11px] font-semibold uppercase tracking-wider bg-accent text-white px-3 py-1 rounded-full">
                         {leadKabar.kategori}
                       </span>
-                      <span className="text-[11px] font-medium bg-black/65 md:bg-black/40 md:backdrop-blur-sm text-white/90 px-3 py-1 rounded-full">
+                      <span className="text-[11px] font-medium bg-black/65 text-white/95 px-3 py-1 rounded-full">
                         {formatTanggalID(leadKabar.tanggal)}
                       </span>
                     </div>

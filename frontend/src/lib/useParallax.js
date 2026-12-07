@@ -9,8 +9,11 @@ export function useParallax(ref, speed = 0.25) {
     // Nonaktifkan parallax di perangkat layar sempit / sentuh agar scroll di atas video/foto tetap 60fps
     if (window.innerWidth < 768 || window.matchMedia?.('(pointer: coarse)').matches) return
 
+    el.style.willChange = 'transform'
+    const maxY = Math.max(window.innerHeight * 1.35, 1100)
     let ticking = false
     function onScroll() {
+      if (window.scrollY > maxY) return
       if (ticking) return
       ticking = true
       requestAnimationFrame(() => {

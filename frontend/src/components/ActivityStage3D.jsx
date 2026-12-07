@@ -52,7 +52,7 @@ export default function ActivityStage3D({ items }) {
       {/* Panggung kartu 3D */}
       <div
         className="relative h-[390px] sm:h-[430px] flex items-center justify-center overflow-hidden"
-        style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
+        style={{ perspective: '1200px' }}
       >
         {items.map((item, i) => {
           const offset = getCircularOffset(i)

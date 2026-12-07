@@ -83,7 +83,6 @@ const OCEAN_VERTEX = /* glsl */ `
     p += gerstnerWave(vec4(-0.55, 0.83, 0.11, 10.2), gridPoint, atten, tangent, binormal);
 #ifndef LOW_END_GPU
     p += gerstnerWave(vec4(0.75, -0.45, 0.08, 6.4), gridPoint, atten, tangent, binormal);
-    p += gerstnerWave(vec4(-0.22, 0.97, 0.06, 4.1), gridPoint, atten, tangent, binormal);
 #endif
 
     vec3 normal = normalize(cross(binormal, tangent));
@@ -136,14 +135,16 @@ const OCEAN_FRAGMENT = /* glsl */ `
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
 #ifdef LOW_END_GPU
-    for (int i = 0; i < 2; i++) {
+    v += a * noise2D(p);
+    p = rot * p * 2.05;
+    v += (a * 0.5) * noise2D(p);
 #else
-    for (int i = 0; i < 4; i++) {
-#endif
+    for (int i = 0; i < 2; i++) {
       v += a * noise2D(p);
       p = rot * p * 2.05;
       a *= 0.5;
     }
+#endif
     return v;
   }
 
@@ -161,21 +162,14 @@ const OCEAN_FRAGMENT = /* glsl */ `
     vec3 V = toCam / max(dist, 0.0001);
     vec3 L = normalize(uSunDir);
 
-    // Riak permukaan mikro bergerak dua arah (fade di kejauhan agar bebas moire)
+    // Riak permukaan mikro bergerak dua arah (fade di kejauhan agar bebas moire & ringkas di FXC D3D11)
     float detailFade = 1.0 - smoothstep(20.0, 130.0, dist);
     vec2 uv = vWorldPos.xz;
     float r1 = fbm(uv * 0.42 + vec2(uTime * 0.24, uTime * 0.16));
     float r2 = fbm(uv * 0.85 - vec2(uTime * 0.19, -uTime * 0.27));
     float rippleH = (r1 - 0.5) * 0.22 + (r2 - 0.5) * 0.14;
 
-#ifdef LOW_END_GPU
-    vec3 microN = normalize(vec3((r1 - 0.5) * 0.75, 1.0, (r2 - 0.5) * 0.75));
-#else
-    float eps = 0.28;
-    float rx = fbm((uv + vec2(eps, 0.0)) * 0.42 + vec2(uTime * 0.24, uTime * 0.16)) - r1;
-    float rz = fbm((uv + vec2(0.0, eps)) * 0.42 + vec2(uTime * 0.24, uTime * 0.16)) - r1;
-    vec3 microN = normalize(vec3(-rx * 1.45, 1.0, -rz * 1.45));
-#endif
+    vec3 microN = normalize(vec3((r1 - 0.5) * 0.85, 1.0, (r2 - 0.5) * 0.85));
     vec3 N = normalize(vNormal + vec3(microN.x, 0.0, microN.z) * 0.45 * detailFade);
 
     // 1. Gradasi warna laut biru toska siang hari (dalam -> tengah -> puncak dangkal cerah)
@@ -219,6 +213,7 @@ const OCEAN_FRAGMENT = /* glsl */ `
 export default function RealisticOcean({ className = '' }) {
   const containerRef = useRef(null)
   const [fallback, setFallback] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
@@ -238,104 +233,133 @@ export default function RealisticOcean({ className = '' }) {
     let skyGeo
     let skyMat
     let rafId = null
+    let initTimer = null
+    let scrollSettleTimer = null
     let isVisible = true
     let isTabVisible = !document.hidden
     let disposed = false
+    let observer = null
+    let resizeObs = null
+    let onVisChange = null
+    let onPointerMove = null
+    let onScrollTrack = null
 
     const targetPointer = { x: 0, y: 0 }
     const smoothPointer = { x: 0, y: 0 }
 
-    try {
-      scene = new THREE.Scene()
+    const startEngine = async () => {
+      if (disposed || !container) return
+      try {
+        scene = new THREE.Scene()
 
-      const width = container.clientWidth || window.innerWidth
-      const height = container.clientHeight || 600
-      camera = new THREE.PerspectiveCamera(46, width / height, 0.5, 450)
-      camera.position.set(0, 7.2, 26)
-      camera.lookAt(0, 1.5, -24)
+        const width = container.clientWidth || window.innerWidth
+        const height = container.clientHeight || 600
+        camera = new THREE.PerspectiveCamera(46, width / height, 0.5, 450)
+        camera.position.set(0, 7.2, 26)
+        camera.lookAt(0, 1.5, -24)
 
-      renderer = new THREE.WebGLRenderer({
-        antialias: !tier.lowEnd,
-        powerPreference: tier.lowEnd ? 'default' : 'high-performance',
-        alpha: false
-      })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.maxDpr))
-      renderer.setSize(width, height)
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.06
-      renderer.domElement.style.width = '100%'
-      renderer.domElement.style.height = '100%'
-      renderer.domElement.style.display = 'block'
-      container.appendChild(renderer.domElement)
+        renderer = new THREE.WebGLRenderer({
+          antialias: false,
+          powerPreference: tier.lowEnd ? 'default' : 'high-performance',
+          alpha: false
+        })
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier.maxDpr))
+        renderer.setSize(width, height)
+        renderer.toneMapping = THREE.ACESFilmicToneMapping
+        renderer.toneMappingExposure = 1.06
+        renderer.domElement.style.width = '100%'
+        renderer.domElement.style.height = '100%'
+        renderer.domElement.style.display = 'block'
+        container.appendChild(renderer.domElement)
 
-      // Palet Biru Toska Cerah Siang Hari
-      const sunDir = new THREE.Vector3(-0.32, 0.42, -0.85).normalize()
-      const skyTop = new THREE.Color('#0c5482')
-      const skyMid = new THREE.Color('#2794c4')
-      const skyHorizon = new THREE.Color('#8ee0ee')
-      const sunColor = new THREE.Color('#fff5dc')
-      const shaderPrefix = tier.lowEnd ? '#define LOW_END_GPU 1\n' : ''
+        // Palet Biru Toska Cerah Siang Hari
+        const sunDir = new THREE.Vector3(-0.32, 0.42, -0.85).normalize()
+        const skyTop = new THREE.Color('#0c5482')
+        const skyMid = new THREE.Color('#2794c4')
+        const skyHorizon = new THREE.Color('#8ee0ee')
+        const sunColor = new THREE.Color('#fff5dc')
+        const shaderPrefix = tier.lowEnd ? '#define LOW_END_GPU 1\n' : ''
 
-      skyGeo = new THREE.SphereGeometry(280, 20, 14)
-      skyMat = new THREE.ShaderMaterial({
-        vertexShader: SKY_VERTEX,
-        fragmentShader: SKY_FRAGMENT,
-        uniforms: {
-          uSkyTop: { value: skyTop },
-          uSkyMid: { value: skyMid },
-          uSkyHorizon: { value: skyHorizon },
-          uSunDir: { value: sunDir },
-          uSunColor: { value: sunColor }
-        },
-        side: THREE.BackSide,
-        depthWrite: false
-      })
-      scene.add(new THREE.Mesh(skyGeo, skyMat))
+        skyGeo = new THREE.SphereGeometry(280, 16, 12)
+        skyMat = new THREE.ShaderMaterial({
+          vertexShader: SKY_VERTEX,
+          fragmentShader: SKY_FRAGMENT,
+          uniforms: {
+            uSkyTop: { value: skyTop },
+            uSkyMid: { value: skyMid },
+            uSkyHorizon: { value: skyHorizon },
+            uSunDir: { value: sunDir },
+            uSunColor: { value: sunColor }
+          },
+          side: THREE.BackSide,
+          depthWrite: false
+        })
+        scene.add(new THREE.Mesh(skyGeo, skyMat))
 
-      const segs = tier.oceanSegments
-      oceanGeo = new THREE.PlaneGeometry(340, 240, segs, segs)
-      oceanGeo.rotateX(-Math.PI / 2)
-      oceanGeo.translate(0, 0, -68)
+        const segs = tier.oceanSegments
+        oceanGeo = new THREE.PlaneGeometry(340, 240, segs, segs)
+        oceanGeo.rotateX(-Math.PI / 2)
+        oceanGeo.translate(0, 0, -68)
 
-      oceanMat = new THREE.ShaderMaterial({
-        vertexShader: shaderPrefix + OCEAN_VERTEX,
-        fragmentShader: shaderPrefix + OCEAN_FRAGMENT,
-        uniforms: {
-          uTime: { value: 0 },
-          uSunDir: { value: sunDir },
-          uSunColor: { value: sunColor },
-          uColorDeep: { value: new THREE.Color('#054a66') },
-          uColorMid: { value: new THREE.Color('#0a869e') },
-          uColorShallow: { value: new THREE.Color('#19bcc4') },
-          uColorSSS: { value: new THREE.Color('#5ef2e4') },
-          uSkyTop: { value: skyTop },
-          uSkyHorizon: { value: skyHorizon }
+        oceanMat = new THREE.ShaderMaterial({
+          vertexShader: shaderPrefix + OCEAN_VERTEX,
+          fragmentShader: shaderPrefix + OCEAN_FRAGMENT,
+          uniforms: {
+            uTime: { value: 0 },
+            uSunDir: { value: sunDir },
+            uSunColor: { value: sunColor },
+            uColorDeep: { value: new THREE.Color('#054a66') },
+            uColorMid: { value: new THREE.Color('#0a869e') },
+            uColorShallow: { value: new THREE.Color('#19bcc4') },
+            uColorSSS: { value: new THREE.Color('#5ef2e4') },
+            uSkyTop: { value: skyTop },
+            uSkyHorizon: { value: skyHorizon }
+          }
+        })
+
+        const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat)
+        scene.add(oceanMesh)
+
+        // Kompilasi shader non-blocking (KHR_parallel_shader_compile) bila tersedia di driver GPU
+        if (typeof renderer.compileAsync === 'function') {
+          await renderer.compileAsync(scene, camera)
         }
-      })
+        if (disposed) return
 
-      const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat)
-      scene.add(oceanMesh)
+        const clock = new THREE.Clock()
 
-      const clock = new THREE.Clock()
+        function renderFrame(elapsed) {
+          if (disposed || !renderer) return
+          oceanMat.uniforms.uTime.value = elapsed
 
-      function renderFrame(elapsed) {
-        if (disposed || !renderer) return
-        oceanMat.uniforms.uTime.value = elapsed
+          smoothPointer.x += (targetPointer.x - smoothPointer.x) * 0.045
+          smoothPointer.y += (targetPointer.y - smoothPointer.y) * 0.045
 
-        smoothPointer.x += (targetPointer.x - smoothPointer.x) * 0.045
-        smoothPointer.y += (targetPointer.y - smoothPointer.y) * 0.045
+          camera.position.x = smoothPointer.x * 2.8
+          camera.position.y = 7.2 + smoothPointer.y * 1.1
+          camera.lookAt(smoothPointer.x * 1.4, 1.4 + smoothPointer.y * 0.4, -26)
 
-        camera.position.x = smoothPointer.x * 2.8
-        camera.position.y = 7.2 + smoothPointer.y * 1.1
-        camera.lookAt(smoothPointer.x * 1.4, 1.4 + smoothPointer.y * 0.4, -26)
+          renderer.render(scene, camera)
+        }
 
-        renderer.render(scene, camera)
-      }
+        const onResize = () => {
+          if (!container || !renderer || !camera) return
+          const w = container.clientWidth || window.innerWidth
+          const h = container.clientHeight || 600
+          camera.aspect = w / h
+          camera.updateProjectionMatrix()
+          renderer.setSize(w, h)
+          if (tier.reducedMotion) renderFrame(1.8)
+        }
+        resizeObs = new ResizeObserver(onResize)
+        resizeObs.observe(container)
 
-      // Render 1 frame tenang jika user memilih reduced motion
-      if (tier.reducedMotion) {
-        renderFrame(1.8)
-      } else {
+        if (tier.reducedMotion) {
+          renderFrame(1.8)
+          setReady(true)
+          return
+        }
+
         const minFrameMs = 1000 / (tier.targetFps || 60)
         let lastRenderTime = 0
 
@@ -351,6 +375,8 @@ export default function RealisticOcean({ className = '' }) {
             rafId = null
           }
         }
+        renderFrame(0)
+        setReady(true)
         rafId = requestAnimationFrame(tick)
 
         const resumeLoop = () => {
@@ -361,7 +387,7 @@ export default function RealisticOcean({ className = '' }) {
           }
         }
 
-        const observer = new IntersectionObserver(
+        observer = new IntersectionObserver(
           ([entry]) => {
             isVisible = entry.isIntersecting
             if (isVisible) resumeLoop()
@@ -370,13 +396,13 @@ export default function RealisticOcean({ className = '' }) {
         )
         observer.observe(container)
 
-        const onVisChange = () => {
+        onVisChange = () => {
           isTabVisible = !document.hidden
           if (isTabVisible) resumeLoop()
         }
         document.addEventListener('visibilitychange', onVisChange)
 
-        const onPointerMove = (e) => {
+        onPointerMove = (e) => {
           if (e.pointerType === 'touch') return
           const rect = container.getBoundingClientRect()
           if (!rect.width || !rect.height) return
@@ -386,78 +412,66 @@ export default function RealisticOcean({ className = '' }) {
         if (!tier.isMobile) {
           window.addEventListener('pointermove', onPointerMove, { passive: true })
         }
-
-        const onResize = () => {
-          if (!container || !renderer || !camera) return
-          const w = container.clientWidth || window.innerWidth
-          const h = container.clientHeight || 600
-          camera.aspect = w / h
-          camera.updateProjectionMatrix()
-          renderer.setSize(w, h)
-          if (tier.reducedMotion) renderFrame(1.8)
-        }
-        const resizeObs = new ResizeObserver(onResize)
-        resizeObs.observe(container)
-
-        return () => {
-          disposed = true
-          if (rafId !== null) cancelAnimationFrame(rafId)
-          observer.disconnect()
-          resizeObs.disconnect()
-          document.removeEventListener('visibilitychange', onVisChange)
-          window.removeEventListener('pointermove', onPointerMove)
-          oceanGeo?.dispose()
-          oceanMat?.dispose()
-          skyGeo?.dispose()
-          skyMat?.dispose()
-          renderer?.dispose()
-          if (renderer?.domElement?.parentNode === container) {
-            container.removeChild(renderer.domElement)
-          }
-        }
+      } catch (err) {
+        console.warn('[RealisticOcean] WebGL fallback aktif:', err)
+        if (!disposed) setFallback(true)
       }
+    }
 
-      // Cleanup khusus mode reduced-motion
-      const resizeObs = new ResizeObserver(() => {
-        if (!container || !renderer || !camera) return
-        const w = container.clientWidth || window.innerWidth
-        const h = container.clientHeight || 600
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-        renderer.setSize(w, h)
-        renderFrame(1.8)
-      })
-      resizeObs.observe(container)
-
-      return () => {
-        disposed = true
-        resizeObs.disconnect()
-        oceanGeo?.dispose()
-        oceanMat?.dispose()
-        skyGeo?.dispose()
-        skyMat?.dispose()
-        renderer?.dispose()
-        if (renderer?.domElement?.parentNode === container) {
-          container.removeChild(renderer.domElement)
-        }
+    // Tunda inisialisasi context WebGL agar tidak memblokir thread saat user aktif menggulir halaman
+    let started = false
+    const launchOnceSettled = () => {
+      if (started || disposed) return
+      started = true
+      if (onScrollTrack) {
+        window.removeEventListener('scroll', onScrollTrack)
+        onScrollTrack = null
       }
-    } catch (err) {
-      console.warn('[RealisticOcean] WebGL fallback aktif:', err)
-      setFallback(true)
+      startEngine()
+    }
+
+    onScrollTrack = () => {
+      if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+      scrollSettleTimer = setTimeout(launchOnceSettled, 130)
+    }
+    window.addEventListener('scroll', onScrollTrack, { passive: true })
+    initTimer = setTimeout(() => {
+      // Mulai segera jika tidak ada event scroll aktif dalam 130ms
+      onScrollTrack?.()
+    }, 60)
+
+    return () => {
+      disposed = true
+      if (initTimer) clearTimeout(initTimer)
+      if (scrollSettleTimer) clearTimeout(scrollSettleTimer)
+      if (rafId !== null) cancelAnimationFrame(rafId)
+      if (onScrollTrack) window.removeEventListener('scroll', onScrollTrack)
+      observer?.disconnect()
+      resizeObs?.disconnect()
+      if (onVisChange) document.removeEventListener('visibilitychange', onVisChange)
+      if (onPointerMove) window.removeEventListener('pointermove', onPointerMove)
+      oceanGeo?.dispose()
+      oceanMat?.dispose()
+      skyGeo?.dispose()
+      skyMat?.dispose()
+      renderer?.dispose()
+      if (renderer?.domElement?.parentNode === container) {
+        container.removeChild(renderer.domElement)
+      }
     }
   }, [])
 
   return (
     <div
-      ref={containerRef}
       aria-hidden="true"
-      className={
-        'absolute inset-0 overflow-hidden ' +
-        (fallback
-          ? 'bg-gradient-to-b from-[#238ab8] via-[#0d8ea6] to-[#064a66] '
-          : 'bg-[#0a7f99] ') +
-        className
-      }
-    />
+      className={'absolute inset-0 overflow-hidden bg-gradient-to-b from-[#0c5482] via-[#0a869e] to-[#054a66] ' + className}
+    >
+      {!fallback && (
+        <div
+          ref={containerRef}
+          className={'absolute inset-0 transition-opacity duration-500 ease-out ' + (ready ? 'opacity-100' : 'opacity-0')}
+        />
+      )}
+    </div>
   )
 }

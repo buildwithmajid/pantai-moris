@@ -53,11 +53,10 @@ export default function LiveCoastWeather() {
   }, [])
 
   return (
-    <div className="inline-flex flex-wrap items-center justify-center sm:justify-start gap-y-1.5 gap-x-3.5 px-4 py-2.5 rounded-2xl sm:rounded-full bg-[#071f36]/88 md:bg-[#071f36]/75 md:backdrop-blur-md border border-cyan-300/25 text-xs text-white/95 shadow-[0_12px_30px_-10px_rgba(3,18,34,0.65)]">
+    <div className="inline-flex flex-wrap items-center justify-center sm:justify-start gap-y-1.5 gap-x-3.5 px-4 py-2.5 rounded-2xl sm:rounded-full bg-[#071f36]/86 border border-cyan-300/25 text-xs text-white/95 shadow-[0_12px_26px_-10px_rgba(3,18,34,0.6)]">
       <span className="inline-flex items-center gap-2 font-medium text-white whitespace-nowrap">
         <span className="relative flex h-2 w-2" aria-hidden="true">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 ring-4 ring-emerald-400/25" />
         </span>
         <IconWaves className="w-3.5 h-3.5 text-cyan-300" />
         Kondisi Pesisir Gempolsewu
