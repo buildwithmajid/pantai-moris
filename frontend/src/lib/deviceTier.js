@@ -10,8 +10,7 @@ export function getDeviceTier() {
       reducedMotion: false,
       maxDpr: 1.75,
       oceanSegments: 192,
-      targetFps: 60,
-      transitionScale: 1.1
+      targetFps: 60
     }
   }
 
@@ -31,8 +30,7 @@ export function getDeviceTier() {
     reducedMotion,
     maxDpr: isMobile ? 0.85 : lowEnd ? 1.0 : 1.75,
     oceanSegments: isMobile ? 48 : lowEnd ? 72 : 192,
-    targetFps: isMobile ? 36 : lowEnd ? 40 : 60,
-    transitionScale: isMobile ? 0.5 : lowEnd ? 0.65 : 1.15
+    targetFps: isMobile ? 36 : lowEnd ? 40 : 60
   }
 }
 

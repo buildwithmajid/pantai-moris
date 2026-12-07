@@ -7,6 +7,7 @@ import PageHero from '../components/PageHero'
 import SectionEyebrow from '../components/SectionEyebrow'
 import FadeIn from '../components/FadeIn'
 import BlobDecor from '../components/BlobDecor'
+import CoastalOrnament3D from '../components/CoastalOrnament3D'
 import { IconImage, IconZoomIn } from '../components/Icons'
 
 function PlayIcon() {
@@ -96,6 +97,10 @@ export default function Galeri() {
 
         <div className="relative max-w-6xl mx-auto px-6 py-20">
           <FadeIn className="text-center max-w-2xl mx-auto mb-10">
+            <CoastalOrnament3D
+              src="/images/ornament-shell-3d.webp"
+              sizeClass="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3"
+            />
             <SectionEyebrow>Momen Pantai Moris</SectionEyebrow>
             <h2 className="font-display text-3xl md:text-4xl font-semibold text-ink mb-3">
               Sekilas Suasana di Sini

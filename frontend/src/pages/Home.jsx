@@ -18,6 +18,7 @@ import BlobDecor from '../components/BlobDecor'
 import WaveDivider from '../components/WaveDivider'
 import Skeleton from '../components/Skeleton'
 import ErrorBoundary from '../components/ErrorBoundary'
+import CoastalOrnament3D from '../components/CoastalOrnament3D'
 import { IconPin } from '../components/Icons'
 
 // Shader Laut 3D HD (Three.js GLSL) baru dimuat saat section Aktivitas mendekati viewport
@@ -270,13 +271,19 @@ export default function Home() {
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 py-20">
           <FadeIn>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-              <div>
-                <SectionEyebrow>Daya Tarik Utama</SectionEyebrow>
-                <h2 className="font-display text-3xl md:text-4xl font-semibold text-ink">Pesona Yang Tak Terlupakan</h2>
-                <p className="text-ink/70 mt-2 max-w-md">
-                  Dari pertemuan air tawar muara hingga deburan ombak tenang pesisir utara.
-                </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12">
+              <div className="flex items-center gap-4">
+                <CoastalOrnament3D
+                  src="/images/ornament-shell-3d.webp"
+                  sizeClass="w-16 h-16 sm:w-20 sm:h-20"
+                />
+                <div>
+                  <SectionEyebrow>Daya Tarik Utama</SectionEyebrow>
+                  <h2 className="font-display text-3xl md:text-4xl font-semibold text-ink">Pesona Yang Tak Terlupakan</h2>
+                  <p className="text-ink/70 mt-2 max-w-md">
+                    Dari pertemuan air tawar muara hingga deburan ombak tenang pesisir utara.
+                  </p>
+                </div>
               </div>
               <Link
                 to="/pesona"
@@ -335,17 +342,23 @@ export default function Home() {
 
         <div className="relative z-10 max-w-6xl mx-auto px-6 py-14 md:py-20">
           <FadeIn>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-cyan-200 mb-2">
-                  Jelajahi Pengalaman
-                </span>
-                <h2 className="font-display text-3xl md:text-4xl font-semibold text-white drop-shadow-sm">
-                  Aktivitas di Pantai Moris
-                </h2>
-                <p className="text-white/85 mt-2 max-w-lg text-sm md:text-base">
-                  Gerakkan kursor untuk merasakan alunan ombak biru toska Laut Jawa, lalu pilih kartu aktivitas di bawah ini.
-                </p>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10">
+              <div className="flex items-center gap-4">
+                <CoastalOrnament3D
+                  src="/images/ornament-lighthouse-3d.webp"
+                  sizeClass="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
+                />
+                <div>
+                  <span className="inline-block text-xs font-semibold tracking-[0.18em] uppercase text-cyan-200 mb-2">
+                    Jelajahi Pengalaman
+                  </span>
+                  <h2 className="font-display text-3xl md:text-4xl font-semibold text-white drop-shadow-sm">
+                    Aktivitas di Pantai Moris
+                  </h2>
+                  <p className="text-white/85 mt-2 max-w-lg text-sm md:text-base">
+                    Gerakkan kursor untuk merasakan alunan ombak biru toska Laut Jawa, lalu pilih kartu aktivitas di bawah ini.
+                  </p>
+                </div>
               </div>
               <Link
                 to="/pesona/sejarah-geologi"
@@ -374,7 +387,7 @@ export default function Home() {
       {/* ================= PETA EKSPLORASI SPOT PESISIR ================= */}
       <section id="peta-kawasan" className="max-w-6xl mx-auto px-6 py-20 scroll-mt-16">
         <FadeIn>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <SectionEyebrow>Navigasi Kawasan</SectionEyebrow>
               <h2 className="font-display text-3xl md:text-4xl font-semibold">Peta Spot Pantai Moris</h2>
@@ -382,6 +395,10 @@ export default function Home() {
                 Kenali tata letak kawasan hilir muara Kali Kuto hingga sabuk hijau cemara laut sebelum Anda tiba di lokasi.
               </p>
             </div>
+            <CoastalOrnament3D
+              src="/images/ornament-compass-3d.webp"
+              sizeClass="w-16 h-16 sm:w-20 sm:h-20"
+            />
           </div>
         </FadeIn>
 
@@ -397,12 +414,18 @@ export default function Home() {
       <section id="panduan-kunjungan" className="bg-[#EEF1F9] border-b border-ink/5 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-6 py-20">
           <FadeIn>
-            <div className="mb-10">
-              <SectionEyebrow>Rencanakan Perjalanan</SectionEyebrow>
-              <h2 className="font-display text-3xl md:text-4xl font-semibold">Panduan Kunjungan</h2>
-              <p className="text-ink/65 mt-2 max-w-lg">
-                Pilih waktu kedatangan Anda untuk melihat suasana pesisir dan rekomendasi aktivitas terbaik.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <SectionEyebrow>Rencanakan Perjalanan</SectionEyebrow>
+                <h2 className="font-display text-3xl md:text-4xl font-semibold">Panduan Kunjungan</h2>
+                <p className="text-ink/65 mt-2 max-w-lg">
+                  Pilih waktu kedatangan Anda untuk melihat suasana pesisir dan rekomendasi aktivitas terbaik.
+                </p>
+              </div>
+              <CoastalOrnament3D
+                src="/images/ornament-boat-3d.webp"
+                sizeClass="w-20 h-20 sm:w-24 sm:h-24"
+              />
             </div>
           </FadeIn>
 

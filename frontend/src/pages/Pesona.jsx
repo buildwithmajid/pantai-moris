@@ -9,6 +9,7 @@ import Skeleton from '../components/Skeleton'
 import FadeIn from '../components/FadeIn'
 import TiltCard from '../components/TiltCard'
 import Lightbox from '../components/Lightbox'
+import CoastalOrnament3D from '../components/CoastalOrnament3D'
 import { IconLayers, IconZoomIn } from '../components/Icons'
 
 const GEO_THUMBNAILS = [
@@ -257,13 +258,21 @@ export default function Pesona() {
               />
               <div className="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-6">
-                  <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5de2e6] mb-3">
-                    <IconLayers className="w-4 h-4" />
-                    Edukasi &amp; Geowisata
+                  <div className="flex items-start gap-4 mb-3">
+                    <CoastalOrnament3D
+                      src="/images/ornament-lighthouse-3d.webp"
+                      sizeClass="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
+                    />
+                    <div>
+                      <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5de2e6] mb-2">
+                        <IconLayers className="w-4 h-4" />
+                        Edukasi &amp; Geowisata
+                      </div>
+                      <h2 className="font-display text-2xl md:text-3xl font-semibold leading-snug">
+                        Geowisata &amp; Sejarah Geologi
+                      </h2>
+                    </div>
                   </div>
-                  <h2 className="font-display text-2xl md:text-3xl font-semibold mb-3 leading-snug">
-                    Geowisata &amp; Sejarah Geologi
-                  </h2>
                   <p className="text-white/75 text-sm md:text-[15px] leading-relaxed mb-6">
                     Telusuri kisah jutaan tahun terbentuknya kawasan Gempolsewu, dari dasar laut purba
                     hingga menjadi pesisir seperti sekarang.

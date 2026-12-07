@@ -7,6 +7,7 @@ import BlobDecor from '../components/BlobDecor'
 import PageHero from '../components/PageHero'
 import WaveDivider from '../components/WaveDivider'
 import TiltCard from '../components/TiltCard'
+import CoastalOrnament3D from '../components/CoastalOrnament3D'
 import {
   IconAward,
   IconCompass,
@@ -249,19 +250,25 @@ export default function Profil() {
 
             <FadeIn className="mb-8">
               <div className="rounded-[26px] p-1.5 bg-white/[0.06] ring-1 ring-white/15">
-                <div className="rounded-[20px] bg-gradient-to-br from-[#0e2d4a] via-[#103857] to-[#0a233b] p-8 md:p-11 flex flex-col md:flex-row md:items-center gap-6 md:gap-10">
-                  <div className="w-14 h-14 rounded-2xl bg-[#19bcc4]/15 border border-[#5de2e6]/30 text-[#5de2e6] flex items-center justify-center shrink-0">
-                    <IconWaves className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5de2e6] mb-2">
-                      Visi Pokdarwis Tawang Laut
+                <div className="rounded-[20px] bg-gradient-to-br from-[#0e2d4a] via-[#103857] to-[#0a233b] p-8 md:p-11 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-10">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                    <div className="w-14 h-14 rounded-2xl bg-[#19bcc4]/15 border border-[#5de2e6]/30 text-[#5de2e6] flex items-center justify-center shrink-0">
+                      <IconWaves className="w-7 h-7" />
                     </div>
-                    <blockquote className="font-display text-xl md:text-2xl italic text-white leading-relaxed">
-                      "Mewujudkan Pokdarwis Tawang Laut sebagai penggerak wisata pesisir yang berdaya,
-                      mandiri, dan berwawasan lingkungan."
-                    </blockquote>
+                    <div>
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5de2e6] mb-2">
+                        Visi Pokdarwis Tawang Laut
+                      </div>
+                      <blockquote className="font-display text-xl md:text-2xl italic text-white leading-relaxed">
+                        "Mewujudkan Pokdarwis Tawang Laut sebagai penggerak wisata pesisir yang berdaya,
+                        mandiri, dan berwawasan lingkungan."
+                      </blockquote>
+                    </div>
                   </div>
+                  <CoastalOrnament3D
+                    src="/images/ornament-boat-3d.webp"
+                    sizeClass="w-20 h-20 md:w-24 md:h-24 self-end md:self-center drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]"
+                  />
                 </div>
               </div>
             </FadeIn>

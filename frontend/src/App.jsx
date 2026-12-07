@@ -1,14 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import PageTransition from './components/PageTransition'
-import WaveTransitionOverlay from './components/WaveTransitionOverlay'
 import ScrollProgress from './components/ScrollProgress'
 import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
 import Home from './pages/Home'
-import { oceanAudio } from './lib/oceanAudio'
 
 // Lazy-load halaman sekunder dan seluruh panel Admin agar bundle awal tetap ringan
 const Profil = lazy(() => import('./pages/Profil'))
@@ -40,10 +38,6 @@ function PublicLayout() {
   const location = useLocation()
   const isHome = location.pathname === '/'
 
-  useEffect(() => {
-    return oceanAudio.startAutoAmbient()
-  }, [])
-
   return (
     <>
       <a
@@ -53,7 +47,6 @@ function PublicLayout() {
         Lewati ke konten utama
       </a>
       <ScrollProgress />
-      <WaveTransitionOverlay />
       <Navbar />
       <main id="main-content" className={isHome ? '' : 'pt-[68px]'}>
         <Suspense fallback={<PageFallback />}>
